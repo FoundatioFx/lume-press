@@ -1,0 +1,5 @@
+---
+args: [text]
+params: [type]
+---
+{% if mirror %}({{ text }}){% else %}<span class="VPBadge {{ type | default: 'tip' }}" dir="auto">{{ text }}</span>{% endif %}

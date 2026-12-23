@@ -1,0 +1,56 @@
+---
+title: Generated Outputs
+description: Local search, LLM files, Markdown mirrors, redirects, and the sitemap.
+---
+
+# Generated Outputs
+
+Besides the HTML pages, DouzePress writes files that help readers, search engines, and LLMs find their way around. The [switches](config.md#switches) in `douze.yml` turn search, the LLM files and mirrors, and the `.html` redirects off.
+
+## Local search
+
+Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) to search this site. The search box is VitePress's, with the same keyboard navigation and "detailed list" view, on top of the index and search engine of Douze's `minisearch` step.
+
+The index has one entry per heading. Code is searched too, with a lower weight than text. Pages with `search: false` front matter are left out.
+
+## LLM files
+
+[`/llms.txt`](https://llmstxt.org/) is a table of contents for the docs, grouped like the sidebar, linking to each page's Markdown mirror. `/llms-full.txt` has every docs page's Markdown in one file, in sidebar order.
+
+Try them on this site: [llms.txt](/llms.txt), [llms-full.txt](/llms-full.txt).
+
+## Markdown mirrors
+
+Each page with the `doc` layout is also published as Markdown next to its HTML, with snippets and includes already expanded. This page's mirror is [`/guide/outputs.md`](/guide/outputs.md).
+
+A shortcode of your own can write Markdown for the mirror by checking `mirror`, as the theme's shortcodes do:
+
+```liquid title="_includes/shortcodes/kbd.liquid"
+---
+args: [keys]
+---
+{% if mirror %}{{ keys }}{% else %}<kbd>{{ keys }}</kbd>{% endif %}
+```
+
+## Redirects
+
+`_data/redirects.yml` maps old paths to new URLs, as static pages that redirect at once and keep the URL's `#hash`:
+
+```yaml title="_data/redirects.yml"
+/guide/old-page/: /guide/new-page/
+/discord/: https://discord.gg/invite
+```
+
+The `.html` URL of every page redirects to its clean one too, so `/guide/outputs.html` still works.
+
+## Sitemap
+
+`/sitemap.xml` lists every page with its last updated time, except pages with `sitemap: false` front matter. `/robots.txt` points to it. Both are templates in `_content/`.
+
+## 404 page
+
+`/404.html` is VitePress's not-found page. GitHub Pages and most static hosts serve it for missing URLs.
+
+## Checks
+
+A build fails when an internal link, image, or `#anchor` points nowhere, and when a YAML, JSON, XML, or Liquid sample in a code block doesn't parse. Add `nocheck` after the language of a sample that's wrong on purpose. To check external links as well, set `external: true` on the `check-links` step in `douze.yml`: broken ones are reported as warnings.

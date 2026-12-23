@@ -1,5 +1,5 @@
 /**
- * Regenerates `src/assets/vitepress.css` from the installed `vitepress` package.
+ * Regenerates `_content/assets/vitepress.css` from the installed `vitepress` package.
  *
  * VitePress styles its default theme with global stylesheets plus scoped
  * `<style>` blocks inside each Vue component. This theme renders the same
@@ -9,8 +9,9 @@
  * `.title:is(.VPNavBarTitle, .VPNavBarTitle *)`. That matches the component's
  * elements and keeps Vue's specificity, so the cascade resolves the same way.
  *
- * It also copies VitePress's Inter font subsets to `src/assets/fonts/` and
- * vendors MiniSearch, which the search modal uses as VitePress does.
+ * It also renames the custom block classes and the highlighting variables to
+ * Douze's, copies VitePress's Inter font subsets to `_content/assets/fonts/`, and writes
+ * the code themes in `_themes/`: Shiki's, with VitePress's color replacements.
  *
  * Run with `vp run sync:vitepress` after bumping the `vitepress` dev dependency.
  */
@@ -31,7 +32,7 @@ const { version } = JSON.parse(
   readFileSync(join(packageDir, "package.json"), "utf8"),
 ) as { version: string };
 const themeDir = join(packageDir, "dist/client/theme-default");
-const outputPath = new URL("../src/assets/vitepress.css", import.meta.url);
+const outputPath = new URL("../_content/assets/vitepress.css", import.meta.url);
 
 /** Stylesheets for features this theme doesn't have. */
 const excludedStyles = new Set(["styles/components/vp-sponsor.css"]);
@@ -166,27 +167,67 @@ function fontStyles(source: string): string {
 }
 
 function copyFonts() {
-  const target = new URL("../src/assets/fonts/", import.meta.url);
+  const target = new URL("../_content/assets/fonts/", import.meta.url);
   rmSync(target, { recursive: true, force: true });
   cpSync(join(themeDir, "fonts"), target, { recursive: true });
 }
 
-/** The browser search uses MiniSearch, like VitePress; vendored so search needs no CDN. */
-function copyMiniSearch() {
-  // `minisearch` doesn't export its package.json; its main entry is dist/cjs/index.cjs.
-  const miniSearchDir = join(dirname(require.resolve("minisearch")), "../..");
-  const source = readFileSync(
-    join(miniSearchDir, "dist/es/index.js"),
-    "utf8",
-  ).replace(/\n\/\/# sourceMappingURL=.*\s*$/, "\n");
-  const { version: miniSearchVersion } = JSON.parse(
-    readFileSync(join(miniSearchDir, "package.json"), "utf8"),
-  ) as { version: string };
-  writeFileSync(
-    new URL("../src/assets/client/vendor/minisearch.js", import.meta.url),
-    `// minisearch@${miniSearchVersion} (MIT), copied by scripts/sync-vitepress.ts. Do not edit.\n${source}`,
-  );
+/** The colors VitePress replaces in Shiki's GitHub themes, for contrast. */
+const colorReplacements: Record<string, Record<string, string>> = {
+  "github-light": {
+    "#959da5": "#6c676f",
+    "#28a745": "#0e790b",
+    "#b08800": "#846312",
+    "#e36209": "#c13617",
+    "#3192aa": "#05728b",
+    "#d73a49": "#c62739",
+    "#22863a": "#11782a",
+    "#6a737d": "#62687b",
+    "#1b7c83": "#06747a",
+    "#0366d6": "#0663d0",
+    "#cb2431": "#c82430",
+  },
+  "github-dark": {
+    "#586069": "#5b93a3",
+    "#6a737d": "#818e99",
+    "#ea4a5a": "#ef5564",
+    "#2188ff": "#268bf9",
+  },
+};
+
+/** Writes Shiki's GitHub themes as VitePress shows them, for Douze's highlight step. */
+async function writeCodeThemes() {
+  for (const [name, colors] of Object.entries(colorReplacements)) {
+    const { default: theme } = (await import(`@shikijs/themes/${name}`)) as {
+      default: unknown;
+    };
+    const json = JSON.stringify(theme, null, 2).replace(
+      /#[0-9a-f]{6}\b/gi,
+      (color) => colors[color.toLowerCase()] ?? color,
+    );
+    writeFileSync(
+      new URL(`../_themes/${name}.json`, import.meta.url),
+      `${json}\n`,
+    );
+  }
 }
+
+/** Douze's highlight step writes a token's light color as `--0` and its dark one as `--1`, where Shiki has `--shiki-light` and `--shiki-dark`. */
+const douzeTokens = (css: string) =>
+  css.replace(
+    /--shiki-(light|dark)(-font-weight|-text-decoration)?\b(?!-)/g,
+    (_, scheme: string, property = "") =>
+      `--${scheme === "light" ? 0 : 1}${{ "-font-weight": "fw", "-text-decoration": "td" }[property as string] ?? ""}`,
+  );
+
+/** Douze writes `custom-block custom-block--tip` and `custom-block__title` where VitePress writes `tip custom-block` and `custom-block-title`. */
+const douzeAsides = (css: string) =>
+  css
+    .replaceAll(
+      /\.custom-block\.(info|note|tip|important|warning|caution|danger|details)\b/g,
+      ".custom-block.custom-block--$1",
+    )
+    .replaceAll(".custom-block-title", ".custom-block__title");
 
 function scopeCss(css: string, scope: string): string {
   const root = postcss.parse(css);
@@ -225,7 +266,7 @@ function scopeSelector(selector: string, scope: string): string {
 const sections = themeStyles();
 
 copyFonts();
-copyMiniSearch();
+await writeCodeThemes();
 writeFileSync(
   outputPath,
   `/*
@@ -233,7 +274,7 @@ writeFileSync(
  * VitePress is MIT licensed: Copyright (c) 2019-present Evan You & VitePress contributors.
  */
 
-${sections.join("\n\n")}
+${douzeTokens(douzeAsides(sections.join("\n\n")))}
 `,
 );
 

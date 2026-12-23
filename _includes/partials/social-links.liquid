@@ -1,0 +1,9 @@
+{%- comment -%} VitePress's `VPSocialLinks`, with the icons of _includes/icons. {%- endcomment -%}
+{%- if social.size > 0 -%}
+<ul class="VPSocialLinks {{ class }}">
+{%- for item in social -%}
+{%- assign icon = 'icons/' | append: item.icon | append: '.svg' -%}
+<li><a class="VPSocialLink no-icon" href="{{ item.link }}" aria-label="{{ item.label }}" target="_blank" rel="me noopener"><span>{% include icon %}</span></a></li>
+{%- endfor -%}
+</ul>
+{%- endif -%}

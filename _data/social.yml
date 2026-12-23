@@ -1,0 +1,2 @@
+# Icon links in the nav bar. `icon` is a file of _includes/icons.
+- { label: GitHub, icon: github, link: "https://github.com/FoundatioFx/lume-press" }

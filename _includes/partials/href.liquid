@@ -1,0 +1,4 @@
+{%- comment -%} The `href` of a link, and what makes one to another site open in a new tab. {%- endcomment -%}
+{%- assign external = false -%}{%- if link contains '://' %}{% assign external = true %}{% endif %} href="{{ link }}"
+{%- if target %} target="{{ target }}"{% elsif external %} target="_blank"{% endif -%}
+{%- if rel %} rel="{{ rel }}"{% elsif external %} rel="noreferrer"{% endif -%}

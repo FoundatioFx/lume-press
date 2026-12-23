@@ -1,0 +1,34 @@
+---
+block: true
+---
+{%- comment -%}
+  VitePress's code group: a tab per code block of the body, labeled with the block's title. The highlight step renders
+  the blocks later, so each gets a `group` option, and the first one `active`.
+{%- endcomment -%}
+{%- if mirror -%}
+{%- assign newline = '
+' -%}
+{{ source | replace: newline, "&NewLine;" | raw }}
+{%- else -%}
+{%- assign blocks = body | split: '<pre data-lang="' -%}
+{%- assign id = body | sha1 -%}
+<div class="vp-code-group"><div class="tabs">
+{%- for block in blocks offset: 1 -%}
+{%- assign tag = block | split: '>' | first -%}
+{%- assign label = tag | split: 'title=&quot;' | slice: 1 | first | split: '&quot;' | first -%}
+{%- unless label %}{% assign label = tag | split: '"' | first %}{% endunless -%}
+<input type="radio" name="group-{{ id }}" id="tab-{{ id }}-{{ forloop.index }}"{% if forloop.first %} checked{% endif %}><label data-title="{{ label | raw }}" for="tab-{{ id }}-{{ forloop.index }}">{{ label | raw }}</label>
+{%- endfor -%}
+</div><div class="blocks">
+{%- for block in blocks offset: 1 -%}
+{%- assign tag = block | split: '>' | first -%}
+{%- assign options = 'data-meta="group ' -%}{%- if forloop.first %}{% assign options = 'data-meta="group active ' %}{% endif -%}
+{%- if tag contains 'data-meta="' -%}
+<pre data-lang="{{ block | replace_first: 'data-meta="', options | raw }}
+{%- else -%}
+{%- assign attribute = '" ' | append: options | append: '"' -%}
+<pre data-lang="{{ block | replace_first: '"', attribute | raw }}
+{%- endif -%}
+{%- endfor -%}
+</div></div>
+{%- endif -%}

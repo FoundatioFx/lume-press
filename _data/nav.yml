@@ -1,0 +1,17 @@
+# The nav bar. `sections` highlights a link on every page of those top-level groups of sidebar.yml.
+- label: Guide
+  link: /guide/what-is-douzepress/
+  sections: [Introduction, Writing]
+- label: Reference
+  link: /guide/config/
+  sections: [Reference]
+- label: Resources
+  items:
+    - label: Built with
+      items:
+        - { label: Douze, link: "https://github.com/sebastienros/douze" }
+        - { label: VitePress, link: "https://vitepress.dev/" }
+    - label: Project
+      items:
+        - { label: Releases, link: "https://github.com/FoundatioFx/lume-press/releases" }
+        - { label: Issues, link: "https://github.com/FoundatioFx/lume-press/issues" }

@@ -1,0 +1,34 @@
+{%- comment -%} VitePress's `VPNav`: the bar, its ⋯ menu, and the full-screen menu of small screens. {%- endcomment -%}
+{%- assign section = sidebar | nav_section: url | nav_label -%}
+{%- assign items = nav | nav_active: url -%}
+<header class="VPNav">
+  <div class="VPNavBar{% if has_sidebar %} has-sidebar{% endif %}{% if has_outline and is_home != true %} has-local-nav{% endif %}{% if is_home %} home{% endif %} top">
+    <div class="wrapper"><div class="container">
+      <div class="title"><div class="VPNavBarTitle{% if has_sidebar %} has-sidebar{% endif %}"><a class="title" href="{{ site.base }}" title="{{ site.title }}">
+        {%- if site.logo.dark -%}
+        <img class="VPImage dark logo" src="{{ site.logo.dark }}" alt="" decoding="async"><img class="VPImage light logo" src="{{ site.logo.light }}" alt="" decoding="async">
+        {%- elsif site.logo -%}
+        <img class="VPImage logo" src="{{ site.logo }}" alt="" decoding="async">
+        {%- endif -%}
+        <span dir="auto">{{ site.title }}</span></a></div></div>
+      <div class="content"><div class="content-body">
+        {% if vars.search %}<div class="VPNavBarSearch search"><button type="button" class="VPNavBarSearchButton" aria-label="{{ 'search' | t }}" aria-keyshortcuts="/ control+k meta+k"><span class="vpi-search" aria-hidden="true"></span><span class="text">{{ 'search' | t }}</span><span class="keys" aria-hidden="true"><kbd class="key-mod"></kbd><kbd class="key-k"></kbd></span></button></div>{% endif %}
+        {% render 'partials/nav-menu', items: items, section: section, screen: false %}
+        <div class="VPNavAppearance VPNavBarAppearance appearance">{% render 'partials/appearance-switch' %}</div>
+        {% include 'partials/social-links', class: 'VPNavSocialLinks VPNavBarSocialLinks social-links' %}
+        <div class="VPFlyout VPNavBarExtra extra" hidden><button type="button" class="button" aria-expanded="false" aria-controls="VPNavBarExtraMenu" aria-label="{{ 'extraMenu' | t }}"><span class="vpi-ellipsis icon" aria-hidden="true"></span></button><div class="menu" id="VPNavBarExtraMenu"><div class="VPMenu">
+          {%- if items.size > 0 %}<ul class="group overflow-items">{% for item in items %}{% render 'partials/nav-menu-item', item: item, section: section, screen: false %}{% endfor %}</ul>{% endif -%}
+          <div class="group" data-overflow="appearance"><div class="VPNavAppearance menu-appearance"><p id="appearance-label-menu" class="text">{{ 'darkModeSwitch' | t }}</p>{% render 'partials/appearance-switch', labelled_by: 'appearance-label-menu' %}</div></div>
+          {%- if social.size > 0 %}<div class="group" data-overflow="socialLinks"><div class="item social-links">{% include 'partials/social-links', class: 'social-links-list' %}</div></div>{% endif -%}
+        </div></div></div>
+        <button type="button" class="VPNavBarHamburger hamburger" aria-label="{{ 'navMenu' | t }}" aria-expanded="false" aria-controls="VPNavScreen"><span class="container" aria-hidden="true"><span class="top"></span><span class="middle"></span><span class="bottom"></span></span></button>
+      </div></div>
+    </div></div>
+    <div class="divider"><div class="divider-line"></div></div>
+  </div>
+  <div class="VPNavScreen" id="VPNavScreen" hidden><div class="container">
+    {% render 'partials/nav-menu', items: items, section: section, screen: true %}
+    <div class="VPNavAppearance VPNavScreenAppearance appearance"><p id="appearance-label-screen" class="text">{{ 'darkModeSwitch' | t }}</p>{% render 'partials/appearance-switch', labelled_by: 'appearance-label-screen' %}</div>
+    {% include 'partials/social-links', class: 'VPNavSocialLinks VPNavScreenSocialLinks social-links' %}
+  </div></div>
+</header>

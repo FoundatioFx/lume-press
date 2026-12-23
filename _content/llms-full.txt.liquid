@@ -1,0 +1,11 @@
+{%- assign items = sidebar | nav_flatten -%}
+{%- assign first = true -%}
+{%- for item in items -%}
+{%- assign link = item.link | default: item | append: '.md' | replace: '/.md', '.md' -%}
+{%- assign mirror_page = mirrors.urls[link] -%}
+{%- if mirror_page %}{% unless first %}
+
+---
+
+{% endunless %}{% assign first = false %}{{ mirror_page.content | strip }}{% endif -%}
+{%- endfor %}

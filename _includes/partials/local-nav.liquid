@@ -1,0 +1,10 @@
+{%- comment -%} VitePress's `VPLocalNav`, the mobile bar under the nav. {%- endcomment -%}
+<div class="VPLocalNav{% if has_sidebar %} has-sidebar{% endif %}{% unless has_outline %} empty{% unless has_sidebar %} fixed{% endunless %}{% endunless %}"><div class="container">
+{%- if has_sidebar %}<button type="button" class="menu" aria-expanded="false" aria-controls="VPSidebarNav"><span class="vpi-text-align-start menu-icon" aria-hidden="true"></span><span class="menu-text">{{ 'sidebarMenu' | t }}</span></button>{% endif -%}
+<div class="VPLocalNavOutlineDropdown">
+{%- if has_outline -%}
+<button type="button" aria-expanded="false" aria-controls="VPLocalNavOutline"><span class="menu-text">{{ 'outline' | t }}</span><span class="vpi-chevron-right icon" aria-hidden="true"></span></button><div id="VPLocalNavOutline" class="items" hidden><div class="header"><a class="top-link" href="#">{{ 'returnTop' | t }}</a></div><div class="outline"><ul class="VPDocOutlineItem nested">{{ outline_items | raw }}</ul></div></div>
+{%- else -%}
+<button type="button" class="return-top">{{ 'returnTop' | t }}</button>
+{%- endif -%}
+</div></div></div>

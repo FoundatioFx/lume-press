@@ -1,0 +1,8 @@
+{%- comment -%} VitePress's `VPDocOutlineItem`: the headings of `toc` at levels `from` to `to`. {%- endcomment -%}
+{%- for item in items -%}
+{%- capture children %}{% render 'partials/outline-items', items: item.children, from: from, to: to %}{% endcapture -%}
+{%- if item.depth < from -%}{{ children | raw }}
+{%- elsif item.depth <= to -%}
+<li><a class="outline-link" href="#{{ item.id }}" title="{{ item.text }}"><bdi>{{ item.text }}</bdi></a>{% if children contains '<li' %}<ul class="VPDocOutlineItem nested">{{ children | raw }}</ul>{% endif %}</li>
+{%- endif -%}
+{%- endfor -%}

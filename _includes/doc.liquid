@@ -1,0 +1,21 @@
+---
+layout: base
+---
+{%- comment -%} VitePress's `VPDoc`: the page's Markdown, its outline, and the doc footer. {%- endcomment -%}
+{%- include 'partials/outline' -%}
+{%- capture toc_html %}<nav class="table-of-contents">{{ toc | toc: max-depth: 3 }}</nav>{% endcapture -%}
+{%- assign html = content
+  | replace: '<p>[[toc]]</p>', toc_html
+  | replace: '<table>', '<table tabindex="0">'
+  | replace: '<a href="http', '<a target="_blank" rel="noreferrer" href="http' -%}
+<div class="VPDoc{% if sidebar.size > 0 %} has-sidebar{% endif %}{% unless aside == false %} has-aside{% endunless %}"><div class="container">
+{%- unless aside == false -%}
+<div class="aside"><div class="aside-curtain"></div><div class="aside-container"><div class="aside-content"><div class="VPDocAside">
+{%- unless outline == false -%}
+<nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline{% if has_outline %} has-outline{% endif %}"><div class="content"><div class="outline-marker"></div><div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading">{{ 'outline' | t }}</div><ul class="VPDocOutlineItem root">{{ outline_items | raw }}</ul></div></nav>
+{%- endunless -%}
+<div class="spacer"></div></div></div></div></div>
+{%- endunless -%}
+<div class="content"><div class="content-container"><main class="main"><div style="position:relative;" class="vp-doc"><div data-search-body>{{ html | raw }}</div></div></main>
+{%- include 'partials/doc-footer' -%}
+</div></div></div></div>

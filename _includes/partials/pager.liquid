@@ -1,0 +1,6 @@
+{%- comment -%} A prev or next link: the sidebar's `item`, with the text and link of front matter's `override`. {%- endcomment -%}
+{%- assign link = override.link | default: item.link -%}
+{%- assign text = override.text | default: override | default: item | nav_label -%}
+{%- if link -%}
+<a class="VPLink link{% if link contains '://' %} vp-external-link-icon{% endif %} pager-link {{ class }}"{% render 'partials/href', link: link, target: override.target, rel: override.rel %}><span class="desc">{{ label | t }}</span><span class="title"><bdi>{{ text }}</bdi></span></a>
+{%- endif -%}

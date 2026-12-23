@@ -1,0 +1,46 @@
+---
+display: block
+args: [file]
+params: [region, lang, meta]
+---
+{%- comment -%}
+  The code of a file of _snippets, or the part between its `#region name` and `#endregion` lines, as a code block. `meta`
+  is what a fence has after its language. Douze reads common web file types as text; others are named `file.cs.txt`.
+{%- endcomment -%}
+{%- assign path = '/_snippets/' | append: file -%}
+{%- assign text_path = path | append: '.txt' -%}
+{%- assign found = snippets.all | where: 'inputPath', path | first -%}
+{%- unless found %}{% assign found = snippets.all | where: 'inputPath', text_path | first %}{% endunless -%}
+{%- unless found %}{% error "no file _snippets/" | append: file %}{% endunless -%}
+{%- if found.content == nil %}{% error "douze doesn't read this type of file as text; add .txt to the name of _snippets/" | append: file %}{% endif -%}
+{%- assign language = file | split: '.' | last -%}
+{%- if lang %}{% assign language = lang %}{% endif -%}
+{%- assign text = found.content -%}
+{%- if region -%}
+{%- assign start = '#region ' | append: region -%}
+{%- assign inside = false -%}
+{%- assign indent = nil -%}
+{%- assign lines = text | split: '
+' -%}
+{%- capture text -%}
+{%- for line in lines -%}
+{%- if inside and line contains '#endregion' %}{% break %}{% endif -%}
+{%- if inside -%}
+{%- if indent == nil %}{% assign bare = line | lstrip %}{% assign indent = line.size | minus: bare.size %}{% endif -%}
+{{ line | slice: indent, 1000 | raw }}
+{% endif -%}
+{%- if line contains start %}{% assign inside = true %}{% endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- if inside == false %}{% error "no region '" | append: region | append: "' in " | append: file %}{% endif -%}
+{%- endif -%}
+{%- if mirror -%}
+{%- assign newline = '
+' -%}
+{%- capture markdown %}```{{ language }}{% if meta %} {{ meta | raw }}{% endif %}
+{{ text | rstrip | raw }}
+```{% endcapture -%}
+{{ markdown | replace: newline, "&NewLine;" | raw }}
+{%- else -%}
+<pre data-lang="{{ language }}" data-meta="{{ meta }}"><code class="language-{{ language }}">{{ text }}</code></pre>
+{%- endif -%}

@@ -1,76 +1,25 @@
 {
-  "name": "@foundatiofx/lume-press",
-  "version": "0.2.0",
-  "description": "A Lume theme that renders like VitePress's default theme.",
-  "keywords": [
-    "lume",
-    "lume-theme",
-    "lume-plugin",
-    "vitepress",
-    "docs",
-    "documentation"
-  ],
+  "name": "douze-press",
+  "private": true,
+  "description": "Development tools for DouzePress: syncing styles from VitePress, and comparing the two.",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/FoundatioFx/lume-press"
-  },
-  "homepage": "https://theme.foundatio.dev/",
   "type": "module",
-  "files": [
-    "build",
-    "LICENSE",
-    "README.md"
-  ],
-  "exports": {
-    ".": {
-      "types": "./build/mod.d.ts",
-      "import": "./build/mod.js"
-    }
-  },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "vp pack",
     "check": "vp check",
-    "docs:build": "cd docs && lume build",
-    "docs:serve": "cd docs && lume build --serve --port 5173",
     "fmt": "vp fmt",
     "test": "vp test run",
-    "prepack": "vp pack",
     "sync:vitepress": "vpx scripts/sync-vitepress.ts",
     "vitepress:dev": "vitepress dev vitepress-reference --port 5300",
     "vitepress:build": "vitepress build vitepress-reference",
-    "vitepress:preview": "vitepress preview vitepress-reference --port 5301",
     "compare:vitepress": "vpx scripts/compare-vitepress.ts"
   },
-  "dependencies": {
-    "@iconify-json/simple-icons": "^1.2.101",
-    "@lumeland/plugin-base-path": "^1.0.0",
-    "@lumeland/plugin-check-urls": "^1.0.0",
-    "@lumeland/plugin-markdown": "^1.0.0",
-    "@lumeland/plugin-metas": "^1.0.0",
-    "@lumeland/plugin-sitemap": "^1.0.0",
-    "@mdit/plugin-anchor": "^2.3.0",
-    "@mdit/plugin-attrs": "^1.4.0",
-    "@mdit/plugin-container": "^2.1.0",
-    "@mdit/plugin-emoji": "^1.2.4",
-    "@mdit/plugin-footnote": "^1.1.4",
-    "@mdit/plugin-tasklist": "^1.2.0",
-    "@shikijs/transformers": "^4.6.0",
-    "markdown-it-cjk-friendly": "^3.0.0",
-    "shiki": "^4.6.0"
-  },
-  "peerDependencies": {
-    "@lumeland/core": "^1.0.3"
-  },
   "devDependencies": {
-    "@lumeland/lume": "^4.0.1",
+    "@shikijs/themes": "^4.6.0",
     "@types/node": "^24.0.0",
     "@types/pngjs": "^6.0.5",
-    "markdown-it": "^15.0.3",
-    "minisearch": "^7.2.0",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.64.1",
     "pngjs": "^7.0.0",

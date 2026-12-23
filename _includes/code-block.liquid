@@ -1,0 +1,36 @@
+{%- comment -%}
+  VitePress's markup for a code block, rendered by the highlight step. Besides Douze's fence options it reads `focus`,
+  `error`, and `warning` lines. A block with a title is a code group with one tab; in a `code_group`, the shortcode
+  writes the tabs, and passes `group`, and `active` for the open one.
+{%- endcomment -%}
+{%- assign o = code.options -%}
+{%- assign newline = '
+' -%}
+{%- capture focus %}{% render 'partials/line-numbers', lines: o.focus %}{% endcapture -%}
+{%- capture error %}{% render 'partials/line-numbers', lines: o.error %}{% endcapture -%}
+{%- capture warning %}{% render 'partials/line-numbers', lines: o.warning %}{% endcapture -%}
+{%- assign tab = false -%}{%- if code.title and o.group == nil %}{% assign tab = true %}{% endif -%}
+{%- if tab -%}
+{%- assign id = code.copy | append: code.title | sha1 -%}
+<div class="vp-code-group"><div class="tabs"><input type="radio" name="group-{{ id }}" id="tab-{{ id }}" checked><label data-title="{{ code.title }}" for="tab-{{ id }}">{{ code.title }}</label></div><div class="blocks">
+{%- endif -%}
+<div class="language-{{ code.language }}{% if tab or o.active %} active{% endif %}{% if code.line_numbers %} line-numbers-mode{% endif %}" dir="ltr"><button title="{{ 'codeCopy' | t }}" data-copied="{{ 'codeCopied' | t }}" class="copy"></button><span class="lang">{{ code.language }}</span><pre class="shiki
+{%- if o.focus %} has-focused-lines{% endif -%}
+{%- if o.ins or o.del or code.language == 'diff' %} has-diff{% endif -%}
+{%- if o.error or o.warning %} has-highlighted{% endif -%}
+" tabindex="0" dir="ltr"><code>
+{%- for line in code.lines -%}
+{%- capture key %},{{ forloop.index }},{% endcapture -%}
+<span class="line
+{%- case line.marker %}{% when 'mark' %} highlighted{% when 'ins' %} diff add{% when 'del' %} diff remove{% endcase -%}
+{%- if focus contains key %} has-focus{% endif -%}
+{%- if error contains key %} highlighted error{% endif -%}
+{%- if warning contains key %} highlighted warning{% endif -%}
+">{% if line.text == '' %}<wbr>{% else %}{{ line.html | raw }}{% endif %}</span>{% unless forloop.last %}{{ newline | raw }}{% endunless -%}
+{%- endfor -%}
+</code></pre>
+{%- if code.line_numbers -%}
+<div class="line-numbers-wrapper" aria-hidden="true">{% for line in code.lines %}<span class="line-number">{{ line.number }}</span><br>{% endfor %}</div>
+{%- endif -%}
+</div>
+{%- if tab %}</div></div>{% endif -%}

@@ -1,0 +1,11 @@
+{%- comment -%} VitePress's `VPImage`: a path, `{ src, alt }`, or a `{ light, dark, alt }` pair. `size` is its default size. {%- endcomment -%}
+{%- capture attributes %} alt="{{ image.alt }}"
+{%- if image.width or size %} width="{{ image.width | default: size }}"{% endif -%}
+{%- if image.height or size %} height="{{ image.height | default: size }}"{% endif %} decoding="async"
+{%- if size %} loading="lazy"{% endif -%}
+{%- endcapture -%}
+{%- if image.dark -%}
+<img class="VPImage dark {{ class }}" src="{{ image.dark }}"{{ attributes | raw }}><img class="VPImage light {{ class }}" src="{{ image.light }}"{{ attributes | raw }}>
+{%- else -%}
+<img class="VPImage {{ class }}" src="{{ image.src | default: image }}"{{ attributes | raw }}>
+{%- endif -%}

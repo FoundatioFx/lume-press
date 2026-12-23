@@ -1,0 +1,11 @@
+---
+pagination:
+  data: redirects
+  size: 1
+  alias: from
+permalink: "{{ from }}"
+layout: ""
+search: false
+sitemap: false
+---
+{% include 'redirect', to: redirects[from] %}

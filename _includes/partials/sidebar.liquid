@@ -1,0 +1,7 @@
+{%- comment -%} VitePress's `VPSidebar`. {%- endcomment -%}
+{%- assign groups = sidebar | nav_active: url -%}
+<aside class="VPSidebar"><div class="curtain"></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1"><span class="visually-hidden" id="sidebar-aria-label">{{ 'sidebar' | t }}</span>
+{%- for group in groups -%}
+<div class="group">{% render 'partials/sidebar-item', item: group, depth: 0 %}</div>
+{%- endfor -%}
+</nav></aside>

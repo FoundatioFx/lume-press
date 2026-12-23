@@ -8,7 +8,7 @@ const { frontmatter, isDark } = useData();
 const route = useRoute();
 const sources = new WeakMap<Element, string>();
 
-// Mermaid, as LumePress renders it (src/assets/client/code.js).
+// Mermaid, as DouzePress renders it (_content/assets/client/code.js).
 async function renderDiagrams() {
   const nodes = [...document.querySelectorAll(".mermaid")];
   if (!nodes.length) return;

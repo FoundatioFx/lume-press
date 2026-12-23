@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// LumePress's `homeSections` extra (src/render/home.ts), built from VitePress's own components.
+// DouzePress's `homeSections` extra (_includes/home.liquid), built from VitePress's own components.
 import { VPButton } from "vitepress/theme";
 import VPFeature from "vitepress/dist/client/theme-default/components/VPFeature.vue";
 

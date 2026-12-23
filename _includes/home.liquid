@@ -1,0 +1,42 @@
+---
+layout: base
+---
+{%- comment -%} VitePress's `VPHome`: hero, features, DouzePress's own home sections, then the page's Markdown. {%- endcomment -%}
+{%- assign markdown = content | strip -%}
+<div class="VPHome">
+{%- if hero -%}
+<div class="VPHero{% if hero.image %} has-image{% endif %} VPHomeHero"><div class="container"><div class="main">
+{%- if hero.name or hero.text -%}
+<h1 class="heading">{% if hero.name %}<span dir="auto" class="name clip">{{ hero.name | raw }}</span>{% endif %}{% if hero.text %}<span dir="auto" class="text">{{ hero.text | raw }}</span>{% endif %}</h1>
+{%- endif -%}
+{%- if hero.tagline %}<p class="tagline"><bdi>{{ hero.tagline | raw }}</bdi></p>{% endif -%}
+{%- if hero.actions.size > 0 %}{% render 'partials/actions', actions: hero.actions %}{% endif -%}
+</div>
+{%- if hero.image -%}
+<div class="image"><div class="image-container"><div class="image-bg"></div>{% render 'partials/image', image: hero.image, class: 'image-src' %}</div></div>
+{%- endif -%}
+</div></div>
+{%- endif -%}
+{%- if features.size > 0 -%}
+{%- assign thirds = features.size | modulo: 3 -%}
+{%- if features.size == 2 %}{% assign grid = 'grid-2' %}{% elsif features.size == 3 %}{% assign grid = 'grid-3' %}{% elsif thirds == 0 %}{% assign grid = 'grid-6' %}{% elsif features.size > 3 %}{% assign grid = 'grid-4' %}{% endif -%}
+<div class="VPFeatures VPHomeFeatures"><div class="container"><ul class="items">
+{%- for feature in features %}<li class="{{ grid }} item">{% render 'partials/feature', feature: feature %}</li>{% endfor -%}
+</ul></div></div>
+{%- endif -%}
+{%- for section in homeSections -%}
+<section class="VPHomeSection"><div class="container">
+{%- if section.title %}<h2>{{ section.title | raw }}</h2>{% endif -%}
+{%- if section.text %}<p class="text">{{ section.text | raw }}</p>{% endif -%}
+{%- if section.links.size > 0 %}{% render 'partials/actions', actions: section.links %}{% endif -%}
+{%- if section.features.size > 0 -%}
+<ul class="items">{% for feature in section.features %}<li class="item">{% render 'partials/feature', feature: feature %}</li>{% endfor %}</ul>
+{%- endif -%}
+</div></section>
+{%- endfor -%}
+{%- if markdown != '' -%}
+<div class="VPHomeContent vp-doc container"><div style="position:relative;"><div data-search-body>{{ content }}</div></div></div>
+{%- else -%}
+<div data-search-body></div>
+{%- endif -%}
+</div>

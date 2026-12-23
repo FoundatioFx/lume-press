@@ -1,0 +1,10 @@
+# {{ site.title }}
+
+> {{ site.description }}
+{% assign groups = sidebar | nav_active: url -%}
+{% for group in groups %}
+## {{ group | nav_label }}
+
+{% assign items = group.items | nav_flatten -%}
+{% for item in items %}{% assign target = collections.urls[item.link] %}{% if target %}{% assign link = item.link | append: '.md' | replace: '/.md', '.md' %}{% if item.link == site.base or mirrors.urls[link] == nil %}{% assign link = item.link %}{% endif %}- [{{ item | nav_label }}]({{ link | absolute_url }}){% if target.data.description %}: {{ target.data.description }}{% endif %}
+{% endif %}{% endfor %}{% endfor -%}

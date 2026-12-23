@@ -1,0 +1,20 @@
+{%- comment -%}
+  VitePress's `VPSidebarItem`. `active` and `open` come from `nav_active`; a collapsed group that holds the current page
+  starts open.
+{%- endcomment -%}
+{%- assign next_depth = depth | plus: 1 -%}
+{%- assign text_tag = 'p' -%}{%- if item.items and depth < 5 %}{% assign text_tag = depth | plus: 2 | prepend: 'h' %}{% endif -%}
+{%- assign tag = 'section' -%}{%- if text_tag == 'p' %}{% assign tag = 'div' %}{% endif -%}
+{%- assign has_active = false -%}{%- if item.active or item.open %}{% assign has_active = true %}{% endif -%}
+{%- assign collapsed = false -%}{%- if item.collapsed and has_active == false %}{% assign collapsed = true %}{% endif -%}
+<{{ tag }} class="VPSidebarItem level-{{ depth }}{% if item.collapsed != nil %} collapsible{% endif %}{% if collapsed %} collapsed{% endif %}{% if item.link %} is-link{% endif %}{% if item.active %} is-active{% endif %}{% if has_active %} has-active{% endif %}">
+<div class="item"><div class="indicator"></div>
+{%- if item.link %}<a class="VPLink link{% if item.link contains '://' %} vp-external-link-icon{% endif %} link"{% render 'partials/href', link: item.link, target: item.target, rel: item.rel %}{% if item.active %} aria-current="page"{% endif %}>{% endif -%}
+<{{ text_tag }} class="text"><bdi>{{ item | nav_label }}{% if item.badge %} <span class="VPBadge {{ item.badge.type | default: 'tip' }}" dir="auto">{{ item.badge.text | default: item.badge }}</span>{% endif %}</bdi></{{ text_tag }}>
+{%- if item.link %}</a>{% endif -%}
+{%- if item.collapsed != nil and item.items %}<button type="button" class="caret" aria-label="toggle section" aria-expanded="{% if collapsed %}false{% else %}true{% endif %}"><span class="vpi-chevron-right caret-icon"></span></button>{% endif -%}
+</div>
+{%- if item.items and depth < 5 -%}
+<ul class="items"><li>{% for child in item.items %}{% render 'partials/sidebar-item', item: child, depth: next_depth %}{% endfor %}</li></ul>
+{%- endif -%}
+</{{ tag }}>

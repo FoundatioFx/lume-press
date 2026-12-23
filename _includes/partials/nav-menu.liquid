@@ -1,0 +1,18 @@
+{%- comment -%} VitePress's `VPNavMenu`, in the bar or in the full-screen menu (`screen`). {%- endcomment -%}
+{%- if items.size > 0 -%}
+<nav aria-label="{{ 'mainNav' | t }}" class="VPNavMenu {% if screen %}VPNavScreenMenu{% else %}VPNavBarMenu{% endif %} menu"><ul class="list">
+{%- for item in items -%}
+{%- assign label = item | nav_label -%}
+{%- assign id = label | slug -%}
+<li>
+{%- if item.items and screen -%}
+<div class="VPNavMenuGroup VPNavScreenMenuGroup{% if item.open %} active{% endif %}"><button type="button" class="button" aria-expanded="false" aria-controls="NavScreenGroup-{{ id }}"><span class="button-text" dir="auto">{{ label }}</span><span class="vpi-plus button-icon" aria-hidden="true"></span></button><ul id="NavScreenGroup-{{ id }}" class="items" hidden>{% for child in item.items %}{% render 'partials/nav-menu-item', item: child, section: section, screen: true %}{% endfor %}</ul></div>
+{%- elsif item.items -%}
+<div class="VPFlyout VPNavMenuGroup VPNavBarMenuGroup{% if item.open %} active{% endif %}"><button type="button" class="button" aria-expanded="false" aria-controls="Flyout-{{ id }}"><span class="text"><span dir="auto">{{ label }}</span><span class="vpi-chevron-down text-icon" aria-hidden="true"></span></span></button><div class="menu" id="Flyout-{{ id }}"><div class="VPMenu"><ul class="items">{% for child in item.items %}{% render 'partials/nav-menu-item', item: child, section: section, screen: false %}{% endfor %}</ul></div></div></div>
+{%- else -%}
+<a class="VPLink link{% if item.link contains '://' %} vp-external-link-icon{% endif %} VPNavMenuLink {% if screen %}VPNavScreenMenuLink{% else %}VPNavBarMenuLink{% endif %}{% if item.active or item.sections contains section %} active{% endif %}"{% render 'partials/href', link: item.link, target: item.target, rel: item.rel %}{% if item.active %} aria-current="page"{% endif %}><span dir="auto">{{ label }}</span></a>
+{%- endif -%}
+</li>
+{%- endfor -%}
+</ul></nav>
+{%- endif -%}

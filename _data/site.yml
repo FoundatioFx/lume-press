@@ -1,0 +1,20 @@
+# The site's settings. Templates read them as `site.<name>`.
+title: DouzePress
+description: The VitePress default theme, for Douze
+lang: en-US
+base: / # the folder the site is served from, like /my-project/
+
+# titleTemplate: ":title - Docs" # page titles; "Page | DouzePress" by default, `false` for just "Page"
+logo:
+  light: https://raw.githubusercontent.com/FoundatioFx/Foundatio/main/media/foundatio.svg
+  dark: https://raw.githubusercontent.com/FoundatioFx/Foundatio/main/media/foundatio-dark-bg.svg
+icon: https://raw.githubusercontent.com/FoundatioFx/Foundatio/main/media/foundatio-icon.png
+themeColor: "#3c8772"
+
+outline: 2 # heading levels in "On this page": a level, a range like [2, 3], or deep
+lastUpdated: true
+editLink: https://github.com/FoundatioFx/lume-press/edit/main/:path
+
+footer:
+  message: Released under the MIT License.
+  copyright: Copyright 2026 Foundatio

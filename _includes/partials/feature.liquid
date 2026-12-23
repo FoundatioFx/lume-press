@@ -1,0 +1,11 @@
+{%- comment -%} VitePress's `VPFeature`. An icon is HTML, such as an emoji, or an image. {%- endcomment -%}
+{%- assign tag = 'div' -%}{%- if feature.link %}{% assign tag = 'a' %}{% endif -%}
+{%- assign has_image = false -%}{%- if feature.icon.src or feature.icon.dark %}{% assign has_image = true %}{% endif -%}
+<{{ tag }} class="VPLink{% if feature.link %} link{% endif %} no-icon VPFeature"{% if feature.link %}{% render 'partials/href', link: feature.link, target: feature.target, rel: feature.rel %}{% endif %}><article class="box">
+{%- if has_image -%}
+{%- if feature.icon.wrap %}<div class="icon">{% endif %}{% render 'partials/image', image: feature.icon, size: 48 %}{% if feature.icon.wrap %}</div>{% endif -%}
+{%- elsif feature.icon %}<div class="icon">{{ feature.icon | raw }}</div>{% endif -%}
+<h2 class="title"><bdi>{{ feature.title | raw }}</bdi></h2>
+{%- if feature.details %}<p class="details"><bdi>{{ feature.details | raw }}</bdi></p>{% endif -%}
+{%- if feature.linkText %}<div class="link-text"><p class="link-text-value"><bdi>{{ feature.linkText }}</bdi> <span class="vpi-arrow-right link-text-icon"></span></p></div>{% endif -%}
+</article></{{ tag }}>

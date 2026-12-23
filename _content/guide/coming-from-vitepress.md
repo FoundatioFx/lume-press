@@ -1,0 +1,77 @@
+---
+title: Coming from VitePress
+description: How VitePress config, front matter, and Markdown map to DouzePress.
+---
+
+# Coming from VitePress
+
+Front matter and most Markdown move over unchanged. What changes is where configuration lives, the syntax of some Markdown extensions, and anything that relies on Vue.
+
+## Config
+
+`.vitepress/config.ts` becomes data files. Settings go in `_data/site.yml` unless the table says otherwise.
+
+| VitePress                                   | DouzePress                                              |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `title`, `description`, `lang`              | Same names                                              |
+| `titleTemplate`                             | `titleTemplate`                                         |
+| `head`                                      | `head`, as HTML                                         |
+| `base`                                      | `base`, and a content folder of that name               |
+| `cleanUrls: true`                           | Always on                                               |
+| `rewrites`                                  | `permalink` front matter                                |
+| `lastUpdated: true`                         | `lastUpdated`, with `scripts/git-mtime.sh`              |
+| `sitemap.hostname`                          | `site.url` in `douze.yml`                               |
+| `markdown.theme`                            | `themes` of the `highlight` step in `douze.yml`         |
+| `markdown.languageAlias`                    | `aliases` of the `highlight` step                       |
+| `markdown.lineNumbers`                      | `line-numbers` of the `highlight` step                  |
+| `themeConfig.logo`, `siteTitle`             | `logo`, `title`                                         |
+| `themeConfig.nav`                           | `_data/nav.yml`, with `label` instead of `text`         |
+| `themeConfig.sidebar`                       | `_data/sidebar.yml`, with `label` instead of `text`     |
+| `themeConfig.socialLinks`                   | `_data/social.yml`                                      |
+| `themeConfig.footer`, `editLink`, `outline` | `footer`, `editLink`, `outline`                         |
+| `themeConfig.search.provider: "local"`      | On by default                                           |
+| Labels like `docFooter`, `returnToTopLabel` | `_data/i18n/en.yml`                                     |
+
+`public/` isn't needed. Put those files in `_content/`, where anything that isn't a page is copied as it is.
+
+## Front matter
+
+These keys work the same way: `layout` (`doc`, `page`, or `home`), `title`, `titleTemplate`, `description`, `hero`, `features`, `navbar`, `sidebar`, `aside`, `outline`, `editLink`, `lastUpdated`, `prev`, `next`, `footer`, `pageClass`, and `search`. `head` is HTML, and every page needs a `title`. See [Front Matter](frontmatter.md).
+
+## Markdown
+
+Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, and `{#custom-anchors}` are written the same way. The rest uses Douze's fence options and shortcodes:
+
+| VitePress                                  | DouzePress                                                      |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| ` ```js{4} `                               | ` ```js {4} `                                                   |
+| ` ```js [config.js] `                      | ` ```js title="config.js" `                                     |
+| ` ```js:line-numbers=2 `                   | ` ```js showLineNumbers startLineNumber=2 `                     |
+| `// [!code ++]`, `// [!code --]`           | `ins={5}`, `del={4}` after the language                         |
+| `// [!code focus]`                         | `focus={4}`                                                     |
+| `// [!code error]`, `// [!code warning]`   | `error={4}`, `warning={5}`                                      |
+| `::: details Title`                        | `{% raw %}{% details "Title" %}{% endraw %}`                    |
+| `::: code-group`                           | `{% raw %}{% code_group %}{% endraw %}`                         |
+| `<<< @/snippets/file.js#region`            | `{% raw %}{% snippet "file.js", region: "region" %}{% endraw %}` |
+| `<!--@include: ./part.md-->`               | `{% raw %}{% include_markdown "./part.md" %}{% endraw %}`       |
+| `<Badge type="tip" text="new" />`          | `{% raw %}{% badge "new", type: "tip" %}{% endraw %}`           |
+| `[link](./page)`                           | `[link](page.md)`                                               |
+
+[Markdown Extensions](markdown.md) demonstrates each one. Pages are Liquid templates, so text with `{% raw %}{{{% endraw %}` or `{% raw %}{%{% endraw %}` outside of code blocks needs a `raw` tag, or `liquid: false` in the page's front matter.
+
+## Not supported
+
+- Vue in Markdown: components, `<script setup>`, and template interpolation. Use [shortcodes](config.md#shortcodes) and Liquid.
+- Custom themes and layout slots. Edit the [layouts](config.md#layouts) instead.
+- The language menu, Algolia search, and the team page components.
+- `aside: left`, `outline` labels per page, and the `appearance` options.
+- Inline footnotes, Markdown in a container's title, and part of an include by heading or line range.
+
+## Extras
+
+DouzePress also does things the VitePress default theme doesn't:
+
+- **Home sections**: extra blocks with text, buttons, and cards on the home page. See [Home Page](home-page.md#home-sections).
+- **Code samples that are checked**: YAML, JSON, XML, and Liquid samples that don't parse fail the build.
+- **Mermaid** diagrams from `mermaid` code blocks. See [Markdown Extensions](markdown.md#mermaid-diagrams).
+- **LLM files and Markdown mirrors**, redirects, and a sitemap. See [Generated Outputs](outputs.md).

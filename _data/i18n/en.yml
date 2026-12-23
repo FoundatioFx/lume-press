@@ -1,0 +1,33 @@
+# UI text. The defaults are VitePress's.
+search: Search
+searchPlaceholder: Search
+searchNoResults: No results for
+searchReset: Reset search
+searchBack: Close search
+searchDetailedList: Display detailed list
+searchNavigate: to navigate
+searchSelect: to select
+searchClose: to close
+mainNav: Main Navigation
+navMenu: Menu
+extraMenu: More options
+sidebarMenu: Menu
+sidebar: Sidebar Navigation
+returnTop: Return to top
+previousPage: Previous page
+nextPage: Next page
+pager: Pager
+darkModeSwitch: Appearance
+darkModeSwitchTitle: Switch to dark theme
+lightModeSwitchTitle: Switch to light theme
+skipToContent: Skip to content
+codeCopy: Copy code
+codeCopied: Copied
+details: Details
+notFoundTitle: PAGE NOT FOUND
+notFoundQuote: But if you don't change your direction, and if you keep looking, you may end up where you are heading.
+notFoundLink: Take me home
+notFoundLinkLabel: go to home
+outline: On this page
+editLink: Edit this page
+lastUpdated: Last updated

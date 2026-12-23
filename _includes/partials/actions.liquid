@@ -1,0 +1,6 @@
+{%- comment -%} VitePress's `VPButton`s. {%- endcomment -%}
+<div class="actions">
+{%- for action in actions -%}
+<div class="action"><a class="VPButton no-icon medium {{ action.theme | default: 'brand' }}"{% render 'partials/href', link: action.link, target: action.target, rel: action.rel %}>{{ action.text }}</a></div>
+{%- endfor -%}
+</div>

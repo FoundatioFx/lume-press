@@ -1,0 +1,7 @@
+{%- comment -%} VitePress's `VPMenuLink` and `VPMenuGroup`. {%- endcomment -%}
+{%- if item.items -%}
+{%- assign nested = item.items | map: 'items' | compact -%}
+<li class="VPMenuGroup{% if screen %} VPNavScreenMenuGroupSection{% endif %}">{% if item.label %}<p class="title">{{ item | nav_label }}</p>{% endif %}<ul{% if nested.size > 0 %} class="sub-groups"{% endif %}>{% for child in item.items %}{% render 'partials/nav-menu-item', item: child, section: section, screen: screen %}{% endfor %}</ul></li>
+{%- else -%}
+<li class="VPMenuLink"><a class="VPLink link{% if item.link contains '://' %} vp-external-link-icon{% endif %}{% if item.active or item.sections contains section %} active{% endif %}{% if screen %} VPNavScreenMenuGroupLink{% endif %}"{% render 'partials/href', link: item.link, target: item.target, rel: item.rel %}{% if item.active %} aria-current="page"{% endif %}><span dir="auto">{{ item | nav_label }}</span></a></li>
+{%- endif -%}

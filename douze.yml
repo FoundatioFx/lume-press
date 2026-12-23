@@ -1,0 +1,163 @@
+# DouzePress: a Douze site that looks like VitePress's default theme.
+#
+#   douze serve      http://localhost:8080, rebuilt as you edit
+#   douze            writes _site
+#
+# Site settings, navigation, and UI text are data files in _data. This file is the workflow: how files become pages.
+
+site:
+  url: https://theme.foundatio.dev
+  locales: # UI text, read with the `t` filter from _data/i18n/<locale>.yml
+    default: en
+    strings: i18n
+    languages:
+      en: { label: English, lang: en-US }
+
+# Switches for the optional parts: `--var search=false`, or the DOUZE_VARS__search environment variable.
+vars:
+  search: true
+  llms: true # /llms.txt, /llms-full.txt, and a Markdown copy of every docs page
+  html-urls: true # redirect /page.html to /page/, for links from before a site had clean URLs
+
+markdown:
+  extensions:
+    [strikethrough, pipetables, footnotes, tasklists, definitionlists, attributes, autolinks, emojis, alerts, customcontainers, cjk-friendly-emphasis]
+  aside: # VitePress's custom containers
+    tag: div
+    class: custom-block
+    kinds: [info, note, tip, important, warning, caution, danger]
+    titles: { info: INFO, note: NOTE, tip: TIP, important: IMPORTANT, warning: WARNING, caution: CAUTION, danger: DANGER }
+
+steps:
+  # Data, pages, and their URLs.
+  site-data:
+    inputs: "_data/**/*.{yml,yaml,json}"
+    uses: data
+    with:
+      scope: site
+  folder-data:
+    inputs: "_content/**/*.{yml,yaml}"
+    uses: data
+    with:
+      scope: folder
+      root: _content
+  snippets: # files for the `snippet` shortcode, as `snippets.all`
+    inputs: "_snippets/**"
+    uses: collect
+    match: "**"
+    with:
+      name: snippets
+      content: true
+  pages:
+    inputs: ["_content/**", "!_content/**/*.{yml,yaml}", "!_content/**/llms*.txt.liquid"]
+    needs: [site-data, folder-data]
+    uses: frontmatter
+  llms-pages: # on their own, so that the switch leaves them out
+    inputs: "_content/**/llms*.txt.liquid"
+    uses: frontmatter
+    enabled: vars.llms
+  permalink:
+    needs: [pages, llms-pages]
+    uses: permalink
+  collections:
+    needs: permalink
+    uses: collect
+  paginate: # one page per entry of _data/redirects.yml
+    needs: [permalink, collections]
+    uses: paginate
+
+  # /guide/page.md next to /guide/page/, taken before Liquid so that shortcodes can write Markdown for it.
+  mirror:
+    needs: paginate
+    uses: fork
+    match: ["**/*.md", "!index.md"]
+    enabled: vars.llms
+    with:
+      permalink: "{{ url | replace: '/index.html', '.md' }}"
+      data: { mirror: true, markdown: false }
+      skip: "layout != 'doc'"
+
+  render:
+    needs: [mirror, collections, snippets]
+    uses: liquid
+    match: ["**/*.{html,md,txt,xml}", "!**/llms*.txt"]
+
+  # The mirrors' text, without the marks that Douze leaves around the output of shortcodes for the markdown step. Our
+  # shortcodes write &NewLine;, because Douze drops the line breaks of a shortcode in another one's `source`.
+  mirror-text:
+    needs: render
+    uses: replace
+    match: ["**/*.md", "!**/index.md"]
+    enabled: vars.llms
+    with:
+      tokens: { "\u001E": "", "\u001D": "\n", "&NewLine;": "\n" }
+  mirrors:
+    needs: mirror-text
+    uses: collect
+    match: ["**/*.md", "!**/index.md"]
+    enabled: vars.llms
+    with:
+      name: mirrors
+      content: true
+  llms:
+    needs: [mirror-text, mirrors]
+    uses: liquid
+    match: "**/llms*.txt"
+    enabled: vars.llms
+
+  # Markdown to HTML.
+  markdown:
+    needs: llms
+    uses: markdown
+  headings:
+    needs: markdown
+    uses: headings
+    with:
+      levels: [2, 3, 4, 5, 6] # the layout picks the page's `outline` from these
+      anchors: true
+      anchor-class: header-anchor
+      anchor-html: "&#8203;" # VitePress's CSS draws the #
+      anchor-label: "Permalink to “{text}”"
+  check-code:
+    needs: headings
+    uses: check-code
+  highlight:
+    needs: check-code
+    uses: highlight
+    with:
+      themes: [_themes/github-light.json, _themes/github-dark.json]
+      min-contrast: 0 # the themes are VitePress's, already adjusted for contrast
+      title-from-comment: false
+      templates:
+        block: code-block.liquid
+  layout:
+    needs: highlight
+    uses: layout
+
+  # Redirects, checks, search, and output.
+  html-urls:
+    needs: layout
+    uses: fork
+    match: ["**/index.html", "!index.html"]
+    enabled: vars.html-urls
+    with:
+      permalink: "{{ url | replace: '/index.html', '.html' }}"
+      content: "{% include 'redirect', to: url %}"
+  links:
+    needs: html-urls
+    uses: links
+  check-links:
+    needs: [links, search]
+    uses: check-links
+  search:
+    needs: links
+    uses: minisearch
+    match: ["**/index.html"]
+    enabled: vars.search
+    with:
+      output: /assets/search/
+      levels: [1, 2, 3, 4, 5, 6]
+      ignore-classes: [header-anchor, lang, VPBadge]
+  write:
+    needs: [links, search]
+    uses: write

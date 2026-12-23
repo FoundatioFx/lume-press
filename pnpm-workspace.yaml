@@ -1,5 +1,4 @@
 minimumReleaseAgeExclude:
-  - "@lumeland/core@1.0.3"
   - "@voidzero-dev/vite-plus-core@1.5.0"
   - "@voidzero-dev/vite-plus-darwin-arm64@1.5.0"
   - "@voidzero-dev/vite-plus-darwin-x64@1.5.0"

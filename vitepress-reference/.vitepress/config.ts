@@ -1,21 +1,21 @@
 import { defineConfig } from "vitepress";
+import { douzeMarkdown } from "./douze-markdown.ts";
 
-// A VitePress build of the LumePress docs, to compare the two themes page by
-// page (see docs/guide/vitepress-parity.md). This mirrors docs/_config.ts:
-// keep the two in sync. The sidebar is written out to match the one LumePress
-// generates from front matter.
+// A VitePress build of the DouzePress docs, to compare the two themes page by
+// page (see _content/guide/vitepress-parity.md). This mirrors _data/: keep the
+// two in sync.
 
 const reference = "(?:config|navigation|outputs|vitepress-parity)";
 const badge = (text: string, type: string) =>
   `<span class="VPBadge ${type}" dir="auto">${text}</span>`;
 
 export default defineConfig({
-  srcDir: "../docs",
-  srcExclude: ["_parts/**", "_site/**", "_snippets/**", "node_modules/**"],
-  // LumePress generates these; VitePress doesn't.
-  ignoreDeadLinks: [/^\/llms(?:-full)?\.txt$/],
-  title: "LumePress",
-  description: "The VitePress default theme, for Lume",
+  srcDir: "../_content",
+  srcExclude: ["**/_*.md"],
+  // DouzePress generates these; VitePress doesn't.
+  ignoreDeadLinks: [/^\/llms(?:-full)?\.txt$/, /^\/guide\/outputs$/],
+  title: "DouzePress",
+  description: "The VitePress default theme, for Douze",
   cleanUrls: true,
   lastUpdated: true,
   head: [
@@ -29,17 +29,8 @@ export default defineConfig({
     ["meta", { name: "theme-color", content: "#3c8772" }],
   ],
   markdown: {
-    codeTransformers: [
-      {
-        name: "docs:unescape-examples",
-        postprocess: (html) =>
-          html
-            .replaceAll("[!!code", "[!code")
-            .replaceAll("@@include", "@include"),
-      },
-    ],
     config(md) {
-      // Mermaid blocks, as LumePress renders them; the theme draws them.
+      // Mermaid blocks, as DouzePress renders them; the theme draws them.
       const fence = md.renderer.rules.fence!;
       md.renderer.rules.fence = (tokens, index, ...rest) =>
         tokens[index].info.trim() === "mermaid"
@@ -48,6 +39,9 @@ export default defineConfig({
     },
   },
   vite: {
+    // The files of _content that VitePress would keep in a public folder.
+    publicDir: "../_content",
+    plugins: [douzeMarkdown()],
     // The CSS minifier rounds values (`rgba(…, 0.14)` becomes `#…24`, alpha
     // 0.1412), which shows up as pixel differences that aren't the theme's.
     build: { cssMinify: false },
@@ -63,7 +57,7 @@ export default defineConfig({
     nav: [
       {
         text: "Guide",
-        link: "/guide/what-is-lumepress",
+        link: "/guide/what-is-douzepress",
         activeMatch: `^/guide/(?!${reference}\\b)`,
       },
       {
@@ -77,9 +71,8 @@ export default defineConfig({
           {
             text: "Built with",
             items: [
-              { text: "Lume", link: "https://lume.land/" },
+              { text: "Douze", link: "https://github.com/sebastienros/douze" },
               { text: "VitePress", link: "https://vitepress.dev/" },
-              { text: "Shiki", link: "https://shiki.style/" },
             ],
           },
           {
@@ -103,7 +96,7 @@ export default defineConfig({
         {
           text: "Introduction",
           items: [
-            { text: "What is LumePress?", link: "/guide/what-is-lumepress" },
+            { text: "What is DouzePress?", link: "/guide/what-is-douzepress" },
             { text: "Getting Started", link: "/guide/getting-started" },
             {
               text: "Coming from VitePress",
@@ -140,18 +133,14 @@ export default defineConfig({
         link: "https://github.com/FoundatioFx/lume-press",
         ariaLabel: "GitHub",
       },
-      {
-        icon: "npm",
-        link: "https://www.npmjs.com/package/@foundatiofx/lume-press",
-        ariaLabel: "npm",
-      },
     ],
     footer: {
       message: "Released under the MIT License.",
       copyright: "Copyright 2026 Foundatio",
     },
     editLink: {
-      pattern: "https://github.com/FoundatioFx/lume-press/edit/main/docs/:path",
+      pattern:
+        "https://github.com/FoundatioFx/lume-press/edit/main/_content/:path",
     },
     search: { provider: "local" },
   },

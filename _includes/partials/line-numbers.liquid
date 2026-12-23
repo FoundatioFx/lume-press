@@ -1,0 +1,7 @@
+{%- comment -%} `1,3-5` as `,1,3,4,5,`, to look lines up with `contains`. {%- endcomment -%}
+{%- if lines -%},{%- assign parts = lines | remove: ' ' | split: ',' -%}
+{%- for part in parts -%}
+{%- assign range = part | split: '-' -%}
+{%- assign from = range | first | plus: 0 -%}{%- assign to = range | last | plus: 0 -%}
+{%- for number in (from..to) %}{{ number }},{% endfor -%}
+{%- endfor -%}{%- endif -%}

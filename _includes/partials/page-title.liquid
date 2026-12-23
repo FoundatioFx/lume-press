@@ -1,0 +1,9 @@
+{%- comment -%} Sets `page_title` the way VitePress does, from `title` and `titleTemplate`. {%- endcomment -%}
+{%- assign page_title = title | default: page.heading | default: site.title -%}
+{%- assign template = titleTemplate -%}{%- if template == nil %}{% assign template = site.titleTemplate %}{% endif -%}
+{%- if template == nil or template == true %}{% assign template = site.title %}{% endif -%}
+{%- if template contains ':title' -%}
+{%- assign page_title = template | replace: ':title', page_title -%}
+{%- elsif template and template != page_title -%}
+{%- assign page_title = page_title | append: ' | ' | append: template -%}
+{%- endif -%}

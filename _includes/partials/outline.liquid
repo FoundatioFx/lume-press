@@ -1,0 +1,8 @@
+{%- comment -%} Sets `outline_items`, the headings that the page's `outline` selects as list items, and `has_outline`. {%- endcomment -%}
+{%- assign levels = outline -%}{%- if levels == nil %}{% assign levels = site.outline %}{% endif -%}
+{%- if levels == 'deep' %}{% assign from = 2 %}{% assign to = 6 -%}
+{%- elsif levels.size == 2 %}{% assign from = levels[0] %}{% assign to = levels[1] -%}
+{%- elsif levels == false %}{% assign from = 7 %}{% assign to = 0 -%}
+{%- else %}{% assign from = levels %}{% assign to = levels %}{% endif -%}
+{%- capture outline_items %}{% render 'partials/outline-items', items: toc, from: from, to: to %}{% endcapture -%}
+{%- assign has_outline = false -%}{%- if outline_items contains '<li' %}{% assign has_outline = true %}{% endif -%}

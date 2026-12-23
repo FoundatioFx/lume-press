@@ -1,5 +1,5 @@
 /**
- * Compares the LumePress build of `docs/` with the VitePress build in
+ * Compares the Douze build of this site with the VitePress build in
  * `vitepress-reference/`: every page, at several widths, in light and dark
  * mode, by visible text and by pixels. Writes a report and diff images.
  *
@@ -7,7 +7,7 @@
  *
  * Needs Chromium for Playwright: `vpx playwright install chromium`.
  */
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -17,19 +17,20 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { once } from "node:events";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
-import pixelmatch from "pixelmatch";
-import { type Browser, chromium, type Page } from "playwright";
-import { PNG } from "pngjs";
+import { parseArgs, promisify } from "node:util";
+import { Worker } from "node:worker_threads";
+import { chromium, type Page } from "playwright";
+import type { Comparison, Difference } from "./compare-images.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const docsDir = join(root, "docs");
-const lumeOut = join(docsDir, "_site");
+const docsDir = join(root, "_content");
+const douzeOut = join(root, "_site");
 const vitepressDir = join(root, "vitepress-reference");
 const vitepressOut = join(vitepressDir, ".vitepress", "dist");
 
@@ -41,7 +42,7 @@ const { values: args } = parseArgs({
     page: { type: "string", multiple: true },
     out: {
       type: "string",
-      default: join(process.env.TMPDIR ?? tmpdir(), "lumepress-compare"),
+      default: join(process.env.TMPDIR ?? tmpdir(), "douzepress-compare"),
     },
   },
 });
@@ -52,9 +53,6 @@ const viewports = [
   { name: "phone", width: 390, height: 844 },
 ];
 const schemes = ["light", "dark"] as const;
-/** A channel difference above this counts as a changed pixel. */
-const threshold = 0.1;
-
 /** Visible text of each layout region, for a readable diff. */
 const regions = [
   ".VPNav",
@@ -64,29 +62,22 @@ const regions = [
   ".VPFooter",
 ];
 
-type Result = {
+type Result = Difference & {
   page: string;
   view: string;
-  pixels?: number;
-  percent?: number;
-  sizes?: string;
   text: string[];
   image?: string;
 };
 
 if (!args["no-build"]) {
-  run(
-    "Building the LumePress docs",
-    process.execPath,
-    [lumeBin(), "build"],
-    docsDir,
-  );
-  run(
-    "Building the VitePress reference",
-    process.execPath,
-    [vitepressBin(), "build", "vitepress-reference"],
-    root,
-  );
+  await Promise.all([
+    run("Building DouzePress with Douze", process.env.DOUZE ?? "douze", []),
+    run("Building the VitePress reference", process.execPath, [
+      join(root, "node_modules", "vitepress", "bin", "vitepress.js"),
+      "build",
+      "vitepress-reference",
+    ]),
+  ]);
 }
 
 const pages = args.page?.length ? args.page : docsPages();
@@ -94,27 +85,35 @@ mkdirSync(args.out, { recursive: true });
 rmSync(join(args.out, "images"), { recursive: true, force: true });
 mkdirSync(join(args.out, "images"));
 
-const [lume, vitepress] = await Promise.all([
-  serve(lumeOut),
+const [douzepress, vitepress] = await Promise.all([
+  serve(douzeOut),
   serve(vitepressOut),
 ]);
 const browser = await chromium.launch();
-const results: Result[] = [];
+const views = pages.flatMap((page) =>
+  viewports.flatMap((viewport) =>
+    schemes.map((scheme) => ({ page, viewport, scheme })),
+  ),
+);
+const results: Result[] = Array.from({ length: views.length });
 try {
-  for (const page of pages) {
-    for (const viewport of viewports) {
-      for (const scheme of schemes) {
-        const result = await comparePage(browser, page, viewport, scheme);
-        results.push(result);
-        console.log(summary(result));
+  // Views don't depend on each other, so several workers share the list.
+  const pending = views.entries();
+  await Promise.all(
+    Array.from({ length: Math.ceil(availableParallelism() / 2) }, async () => {
+      const worker = new Worker(new URL("compare-images.ts", import.meta.url));
+      for (const [index, view] of pending) {
+        results[index] = await comparePage(worker, view);
       }
-    }
-  }
+      await worker.terminate();
+    }),
+  );
 } finally {
   await browser.close();
-  lume.close();
+  douzepress.close();
   vitepress.close();
 }
+for (const result of results) console.log(summary(result));
 
 writeFileSync(join(args.out, "report.md"), report(results));
 const differing = results.filter(
@@ -125,10 +124,8 @@ console.log(
 );
 
 async function comparePage(
-  browser: Browser,
-  path: string,
-  viewport: (typeof viewports)[number],
-  scheme: (typeof schemes)[number],
+  worker: Worker,
+  { page: path, viewport, scheme }: (typeof views)[number],
 ): Promise<Result> {
   const view = `${viewport.name}-${scheme}`;
   const capture = async (url: string) => {
@@ -141,64 +138,45 @@ async function comparePage(
       await page.goto(url, { waitUntil: "networkidle" });
       await settle(page);
       return {
-        text: await page.evaluate(
-          (selectors) =>
-            selectors.flatMap((selector) => {
-              const element = document.querySelector<HTMLElement>(selector);
-              // `innerText` of an element that isn't rendered is all of its text.
-              return element?.checkVisibility()
-                ? [`# ${selector}`, ...element.innerText.split("\n")]
-                : [];
-            }),
-          regions,
-        ),
-        image: PNG.sync.read(await page.screenshot({ fullPage: true })),
+        image: await page.screenshot({ fullPage: true }),
+        text: await page.evaluate((selectors) => {
+          // Labels for screen readers, which the two sites mark up differently.
+          document
+            .querySelectorAll(".sr-only")
+            .forEach((label) => label.remove());
+          return selectors.flatMap((selector) => {
+            const element = document.querySelector<HTMLElement>(selector);
+            // `innerText` of an element that isn't rendered is all of its text.
+            return element?.checkVisibility()
+              ? [`# ${selector}`, ...element.innerText.split("\n")]
+              : [];
+          });
+        }, regions),
       };
     } finally {
       await context.close();
     }
   };
 
-  // LumePress pages live at pretty URLs (`/guide/page/`), VitePress's at clean ones.
+  // DouzePress pages live at pretty URLs (`/guide/page/`), VitePress's at clean ones.
   const [expected, actual] = await Promise.all([
     capture(vitepress.url + path),
-    capture(path === "/" ? lume.url : `${lume.url}${path}/`),
+    capture(path === "/" ? douzepress.url : `${douzepress.url}${path}/`),
   ]);
-  const result: Result = {
+  const image = `images/${slug(path)}-${view}`;
+  worker.postMessage({
+    expected: expected.image,
+    actual: actual.image,
+    path: join(args.out, image),
+  } satisfies Comparison);
+  const [difference] = (await once(worker, "message")) as [Difference];
+  return {
+    ...difference,
     page: path,
     view,
     text: textDiff(expected.text, actual.text),
+    image: difference.pixels ? `${image}-diff.png` : undefined,
   };
-  const { width, height } = expected.image;
-  if (width !== actual.image.width || height !== actual.image.height) {
-    result.sizes = `VitePress ${width}×${height}, LumePress ${actual.image.width}×${actual.image.height}`;
-    return result;
-  }
-
-  const diff = new PNG({ width, height });
-  result.pixels = pixelmatch(
-    expected.image.data,
-    actual.image.data,
-    diff.data,
-    width,
-    height,
-    { threshold },
-  );
-  result.percent = (100 * result.pixels) / (width * height);
-  if (result.pixels > 0) {
-    const name = `images/${slug(path)}-${view}`;
-    result.image = `${name}-diff.png`;
-    writeFileSync(join(args.out, result.image), PNG.sync.write(diff));
-    writeFileSync(
-      join(args.out, `${name}-vitepress.png`),
-      PNG.sync.write(expected.image),
-    );
-    writeFileSync(
-      join(args.out, `${name}-lumepress.png`),
-      PNG.sync.write(actual.image),
-    );
-  }
-  return result;
 }
 
 /** Waits for web fonts and Mermaid diagrams, then for transitions to finish. */
@@ -217,7 +195,7 @@ async function settle(page: Page) {
   await page.waitForTimeout(300);
 }
 
-/** Lines only one side has, marked `-` for VitePress and `+` for LumePress. */
+/** Lines only one side has, marked `-` for VitePress and `+` for DouzePress. */
 function textDiff(expected: string[], actual: string[]): string[] {
   const counts = new Map<string, number>();
   for (const line of expected) counts.set(line, (counts.get(line) ?? 0) + 1);
@@ -259,10 +237,10 @@ function report(results: Result[]) {
         .filter(Boolean)
         .join("\n\n"),
     );
-  return `# LumePress vs VitePress\n\n${sections.length ? sections.join("\n\n") : "Every view matches."}\n`;
+  return `# DouzePress vs VitePress\n\n${sections.length ? sections.join("\n\n") : "Every view matches."}\n`;
 }
 
-/** Every markdown page in `docs/`, as a URL path. */
+/** Every page in `_content/`, as a URL path. */
 function docsPages(): string[] {
   return (readdirSync(docsDir, { recursive: true }) as string[])
     .map((file) => file.replaceAll("\\", "/"))
@@ -328,27 +306,16 @@ function serve(dir: string): Promise<{ url: string; close: () => void }> {
   );
 }
 
-function run(
-  label: string,
-  command: string,
-  commandArgs: string[],
-  cwd: string,
-) {
+async function run(label: string, command: string, commandArgs: string[]) {
   console.log(`${label}...`);
-  const output = spawnSync(command, commandArgs, { cwd, encoding: "utf8" });
-  if (output.status !== 0) {
-    throw new Error(`${label} failed:\n${output.stdout}\n${output.stderr}`);
+  try {
+    await promisify(execFile)(command, commandArgs, { cwd: root });
+  } catch (error) {
+    const { stdout, stderr } = error as { stdout?: string; stderr?: string };
+    throw new Error(
+      `${label} failed:\n${stdout ?? ""}\n${stderr ?? String(error)}`,
+    );
   }
-}
-
-function lumeBin() {
-  return fileURLToPath(
-    new URL("../bin.js", import.meta.resolve("@lumeland/lume")),
-  );
-}
-
-function vitepressBin() {
-  return join(root, "node_modules", "vitepress", "bin", "vitepress.js");
 }
 
 function slug(path: string) {
