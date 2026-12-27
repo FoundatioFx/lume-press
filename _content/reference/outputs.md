@@ -1,6 +1,9 @@
 ---
 title: Generated Outputs
 description: Local search, LLM files, Markdown mirrors, redirects, and the sitemap.
+nav:
+  order: 3
+  badge: { text: extra, type: tip }
 ---
 
 # Generated Outputs
@@ -21,7 +24,7 @@ Try them on this site: [llms.txt](/llms.txt), [llms-full.txt](/llms-full.txt).
 
 ## Markdown mirrors
 
-Each page with the `doc` layout is also published as Markdown next to its HTML, with snippets and includes already expanded. This page's mirror is [`/guide/outputs.md`](/guide/outputs.md).
+Each page with the `doc` layout is also published as Markdown next to its HTML, with snippets and includes already expanded. This page's mirror is [`/reference/outputs.md`](/reference/outputs.md).
 
 A shortcode of your own can write Markdown for the mirror by checking `mirror`, as the theme's shortcodes do:
 
@@ -34,18 +37,20 @@ args: [keys]
 
 ## Redirects
 
-`_data/redirects.yml` maps old paths to new URLs, as static pages that redirect at once and keep the URL's `#hash`:
+`_data/redirects.yml` maps old paths to new URLs, as static pages that redirect at once and keep the URL's query and `#hash`:
 
 ```yaml title="_data/redirects.yml"
-/guide/old-page/: /guide/new-page/
+/old-page/: /introduction/getting-started/
 /discord/: https://discord.gg/invite
 ```
 
-The `.html` URL of every page redirects to its clean one too, so `/guide/outputs.html` still works.
+A page can also list its old URLs itself, in [`aliases`](../writing/frontmatter.md#aliases) front matter. `/redirects.json` has the whole list, for hosts that can send real redirects.
+
+The `.html` URL of every page redirects to its clean one too, so `/reference/outputs.html` still works.
 
 ## Sitemap
 
-`/sitemap.xml` lists every page with its last updated time, except pages with `sitemap: false` front matter. `/robots.txt` points to it. Both are templates in `_content/`.
+`/sitemap.xml` lists every page with its last updated time, except pages with `sitemap: false` front matter. `/robots.txt` points to it.
 
 ## 404 page
 
@@ -53,4 +58,4 @@ The `.html` URL of every page redirects to its clean one too, so `/guide/outputs
 
 ## Checks
 
-A build fails when an internal link, image, or `#anchor` points nowhere, and when a YAML, JSON, XML, or Liquid sample in a code block doesn't parse. Add `nocheck` after the language of a sample that's wrong on purpose. To check external links as well, set `external: true` on the `check-links` step in `douze.yml`: broken ones are reported as warnings.
+A build fails when an internal link, image, or `#anchor` points nowhere, when Markdown has a mistake such as a skipped heading level, an image without a text, or a table row with a missing cell, and when a YAML, JSON, XML, or Liquid sample in a code block doesn't parse. Add `nocheck` after the language of a sample that's wrong on purpose. To check external links as well, set `external: true` on the `check-links` step in `douze.yml`: broken ones are reported as warnings.

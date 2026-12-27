@@ -119,7 +119,10 @@ function open() {
       return;
     }
 
-    matches = engine.searchRaw(query).slice(0, maxResults);
+    matches = engine
+      .searchRaw(query)
+      .slice(0, maxResults)
+      .map((item) => ({ ...item, url: base + item.url.slice(1) }));
     const terms = new Set(
       matches.flatMap((result) => Object.keys(result.match)),
     );

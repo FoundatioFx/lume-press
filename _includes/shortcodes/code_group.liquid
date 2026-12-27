@@ -6,9 +6,7 @@ block: true
   the blocks later, so each gets a `group` option, and the first one `active`.
 {%- endcomment -%}
 {%- if mirror -%}
-{%- assign newline = '
-' -%}
-{{ source | replace: newline, "&NewLine;" | raw }}
+{{ source | raw }}
 {%- else -%}
 {%- assign blocks = body | split: '<pre data-lang="' -%}
 {%- assign id = body | sha1 -%}

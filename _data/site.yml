@@ -2,7 +2,6 @@
 title: DouzePress
 description: The VitePress default theme, for Douze
 lang: en-US
-base: / # the folder the site is served from, like /my-project/
 
 # titleTemplate: ":title - Docs" # page titles; "Page | DouzePress" by default, `false` for just "Page"
 logo:

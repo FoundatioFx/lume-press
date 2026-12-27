@@ -2,6 +2,8 @@
 title: Site Config
 description: Every setting of a DouzePress site, and where to change the rest.
 outline: [2, 3]
+nav:
+  order: 1
 ---
 
 # Site Config
@@ -12,7 +14,6 @@ Settings live in `_data/site.yml`. Only `title` and `description` are required.
 title: My Project
 description: Documentation for My Project
 lang: en-US
-base: /
 ```
 
 The site's public URL is Douze's own setting, used for canonical links, the sitemap, and `llms.txt`:
@@ -21,6 +22,8 @@ The site's public URL is Douze's own setting, used for canonical links, the site
 site:
   url: https://example.com
 ```
+
+It can have a path, as a project's GitHub Pages site does: `https://org.github.io/my-project`. Every link, the search box, and the redirects get that path in the build. Keep writing links from the root of the site (`/reference/config/`), and upload `_site` as it is. `robots.txt` is left out, since crawlers only read the one at the root of the host.
 
 ## Site
 
@@ -34,19 +37,7 @@ The default meta description, for pages without their own.
 
 ### lang
 
-The `lang` attribute of every page, and the locale for dates. Pages can override it with `lang` in their [front matter](frontmatter.md#lang-image).
-
-### base
-
-The folder the site is served from, `/` by default. A project's GitHub Pages site is served from one, like `/my-project/`. To move a site there:
-
-1. Set `base: /my-project/`.
-2. Move everything in `_content/` to `_content/my-project/`.
-3. Set `output` of the `search` step in `douze.yml` to `/my-project/assets/search/`.
-4. Start the site's own URLs with `/my-project/`: in the nav bar, sidebar, and redirects, and in front matter like `hero.actions`. Links to `.md` files don't change.
-5. Upload `_site/my-project` instead of `_site`.
-
-`site.url` stays the address without the folder, like `https://org.github.io`.
+The `lang` attribute of every page, and the locale for dates. Pages can override it with `lang` in their [front matter](../writing/frontmatter.md#lang-image).
 
 ### titleTemplate
 
@@ -56,7 +47,7 @@ The suffix for page titles, like VitePress's `titleTemplate`. By default a page'
 - `":title - My Project"` places the page title yourself.
 - `false` uses the page title alone.
 
-Pages can override it with [front matter](frontmatter.md#titletemplate).
+Pages can override it with [front matter](../writing/frontmatter.md#titletemplate).
 
 ### head
 
@@ -94,7 +85,7 @@ footer:
 
 ### editLink
 
-The URL of the "Edit this page" link in the doc footer. `:path` is the page's source file, like `_content/guide/config.md`.
+The URL of the "Edit this page" link in the doc footer. `:path` is the page's source file, like `_content/reference/config.md`.
 
 ```yaml title="_data/site.yml"
 editLink: https://github.com/org/repo/edit/main/:path
@@ -102,15 +93,15 @@ editLink: https://github.com/org/repo/edit/main/:path
 
 ### lastUpdated
 
-`true` shows when each page last changed, in the doc footer. It's the file's modification time, or `updated` front matter. A fresh clone has no useful file times, so run `scripts/git-mtime.sh` before a CI build: it sets each file's time to its last commit. The checkout needs the full history (`fetch-depth: 0`).
+`true` shows when each page last changed, in the doc footer. It's the date of the file's last commit, or `updated` front matter. A file with changes that aren't committed has its modification time. CI builds need the full history (`fetch-depth: 0`).
 
 ### outline
 
-The heading levels of "On this page": a level, a range like `[2, 3]`, or `deep`. The default is `2`, and pages can override it with [front matter](frontmatter.md#outline).
+The heading levels of "On this page": a level, a range like `[2, 3]`, or `deep`. The default is `2`, and pages can override it with [front matter](../writing/frontmatter.md#outline).
 
-### nav, sidebar, social
+### Nav bar, sidebar, social links
 
-The nav bar menu, the sidebar, and the social links are data files of their own. See [Navigation](navigation.md).
+The nav bar and the social links are data files of their own, and the sidebar follows the folders of `_content/`. See [Navigation](navigation.md).
 
 ### UI text
 
@@ -136,9 +127,13 @@ steps:
 
 `line-numbers` shows them on every block, and `aliases` highlights a language as another.
 
+### Math
+
+`math: true` in the `markdown` section of `douze.yml` renders LaTeX formulas, `$x^2$` in a line and `$$` around a block. They become MathML in the build, with no script on the page.
+
 ### Containers
 
-`markdown.aside` in `douze.yml` lists the kinds of [containers](markdown.md#custom-containers) and their titles. To add a kind, add it there and give it a color with a `.custom-block--name` rule in your CSS.
+`markdown.aside` in `douze.yml` lists the kinds of [containers](../writing/markdown.md#custom-containers) and their titles. To add a kind, add it there and give it a color with a `.custom-block--name` rule in your CSS.
 
 ### Shortcodes
 

@@ -1,9 +1,9 @@
-# The nav bar. `sections` highlights a link on every page of those top-level groups of sidebar.yml.
+# The nav bar. `sections` highlights a link on every page of those top-level groups of the sidebar.
 - label: Guide
-  link: /guide/what-is-douzepress/
+  link: /introduction/what-is-douzepress/
   sections: [Introduction, Writing]
 - label: Reference
-  link: /guide/config/
+  link: /reference/config/
   sections: [Reference]
 - label: Resources
   items:

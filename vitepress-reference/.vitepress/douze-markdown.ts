@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 // Turns the fence options and shortcodes that the docs use, which are Douze's,
-// into VitePress's Markdown syntax for the same thing. It covers what
-// `_content` uses, not all of Douze.
+// into VitePress's Markdown syntax for the same thing, and leaves out tabs and
+// diagrams, which VitePress lacks. It covers what `_content` uses, not all of
+// Douze.
 
 const root = new URL("../../", import.meta.url);
 
@@ -13,13 +15,13 @@ export function douzeMarkdown() {
     enforce: "pre" as const,
     transform(code: string, id: string) {
       if (id.endsWith(".md")) {
-        return toVitePress(code);
+        return toVitePress(code, dirname(id));
       }
     },
   };
 }
 
-function toVitePress(markdown: string): string {
+function toVitePress(markdown: string, folder: string): string {
   const output: string[] = [];
   const lines = markdown.split("\n");
   let inGroup = false;
@@ -29,15 +31,21 @@ function toVitePress(markdown: string): string {
     if (fence) {
       const [, marks, language, meta] = fence;
       const end = lines.indexOf(marks, index + 1);
-      output.push(
-        ...codeBlock(lines.slice(index + 1, end), {
-          marks,
-          language,
-          meta,
-          inGroup,
-        }),
-      );
+      if (language !== "mermaid") {
+        output.push(
+          ...codeBlock(lines.slice(index + 1, end), {
+            marks,
+            language,
+            meta,
+            inGroup,
+          }),
+        );
+      }
       index = end;
+      continue;
+    }
+    if (line.startsWith("::::tabs")) {
+      index = lines.indexOf("::::", index + 1);
       continue;
     }
     const snippet = /^{% snippet "([^"]+)"(.*) %}$/.exec(line);
@@ -56,7 +64,7 @@ function toVitePress(markdown: string): string {
     const include = /^{% include_markdown "\.\/([^"]+)" %}$/.exec(line);
     if (include) {
       output.push(
-        read(`_content/guide/${include[1]}`).replace(
+        readFileSync(join(folder, include[1]), "utf8").replace(
           /^---\n[\s\S]*?\n---\n/,
           "",
         ),

@@ -1,6 +1,8 @@
 ---
 title: Coming from VitePress
 description: How VitePress config, front matter, and Markdown map to DouzePress.
+nav:
+  order: 3
 ---
 
 # Coming from VitePress
@@ -16,17 +18,18 @@ Front matter and most Markdown move over unchanged. What changes is where config
 | `title`, `description`, `lang`              | Same names                                              |
 | `titleTemplate`                             | `titleTemplate`                                         |
 | `head`                                      | `head`, as HTML                                         |
-| `base`                                      | `base`, and a content folder of that name               |
+| `base`                                      | The path of `site.url` in `douze.yml`                   |
 | `cleanUrls: true`                           | Always on                                               |
 | `rewrites`                                  | `permalink` front matter                                |
-| `lastUpdated: true`                         | `lastUpdated`, with `scripts/git-mtime.sh`              |
+| `lastUpdated: true`                         | `lastUpdated`                                           |
 | `sitemap.hostname`                          | `site.url` in `douze.yml`                               |
 | `markdown.theme`                            | `themes` of the `highlight` step in `douze.yml`         |
 | `markdown.languageAlias`                    | `aliases` of the `highlight` step                       |
 | `markdown.lineNumbers`                      | `line-numbers` of the `highlight` step                  |
+| `markdown.math`                             | `markdown.math` in `douze.yml`                          |
 | `themeConfig.logo`, `siteTitle`             | `logo`, `title`                                         |
-| `themeConfig.nav`                           | `_data/nav.yml`, with `label` instead of `text`         |
-| `themeConfig.sidebar`                       | `_data/sidebar.yml`, with `label` instead of `text`     |
+| `themeConfig.nav`                           | `_data/topnav.yml`, with `label` instead of `text`      |
+| `themeConfig.sidebar`                       | Your folders, or `_data/sidebar.yml`                    |
 | `themeConfig.socialLinks`                   | `_data/social.yml`                                      |
 | `themeConfig.footer`, `editLink`, `outline` | `footer`, `editLink`, `outline`                         |
 | `themeConfig.search.provider: "local"`      | On by default                                           |
@@ -36,7 +39,7 @@ Front matter and most Markdown move over unchanged. What changes is where config
 
 ## Front matter
 
-These keys work the same way: `layout` (`doc`, `page`, or `home`), `title`, `titleTemplate`, `description`, `hero`, `features`, `navbar`, `sidebar`, `aside`, `outline`, `editLink`, `lastUpdated`, `prev`, `next`, `footer`, `pageClass`, and `search`. `head` is HTML, and every page needs a `title`. See [Front Matter](frontmatter.md).
+These keys work the same way: `layout` (`doc`, `page`, or `home`), `title`, `titleTemplate`, `description`, `hero`, `features`, `navbar`, `sidebar`, `aside`, `outline`, `editLink`, `lastUpdated`, `prev`, `next`, `footer`, `pageClass`, and `search`. `head` is HTML, and every page needs a `title`. See [Front Matter](../writing/frontmatter.md).
 
 ## Markdown
 
@@ -57,12 +60,12 @@ Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, and `{#custom-a
 | `<Badge type="tip" text="new" />`          | `{% raw %}{% badge "new", type: "tip" %}{% endraw %}`           |
 | `[link](./page)`                           | `[link](page.md)`                                               |
 
-[Markdown Extensions](markdown.md) demonstrates each one. Pages are Liquid templates, so text with `{% raw %}{{{% endraw %}` or `{% raw %}{%{% endraw %}` outside of code blocks needs a `raw` tag, or `liquid: false` in the page's front matter.
+[Markdown Extensions](../writing/markdown.md) demonstrates each one. Pages are Liquid templates, so text with `{% raw %}{{{% endraw %}` or `{% raw %}{%{% endraw %}` outside of code blocks needs a `raw` tag, or `liquid: false` in the page's front matter.
 
 ## Not supported
 
-- Vue in Markdown: components, `<script setup>`, and template interpolation. Use [shortcodes](config.md#shortcodes) and Liquid.
-- Custom themes and layout slots. Edit the [layouts](config.md#layouts) instead.
+- Vue in Markdown: components, `<script setup>`, and template interpolation. Use [shortcodes](../reference/config.md#shortcodes) and Liquid.
+- Custom themes and layout slots. Edit the [layouts](../reference/config.md#layouts) instead.
 - The language menu, Algolia search, and the team page components.
 - `aside: left`, `outline` labels per page, and the `appearance` options.
 - Inline footnotes, Markdown in a container's title, and part of an include by heading or line range.
@@ -71,7 +74,7 @@ Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, and `{#custom-a
 
 DouzePress also does things the VitePress default theme doesn't:
 
-- **Home sections**: extra blocks with text, buttons, and cards on the home page. See [Home Page](home-page.md#home-sections).
-- **Code samples that are checked**: YAML, JSON, XML, and Liquid samples that don't parse fail the build.
-- **Mermaid** diagrams from `mermaid` code blocks. See [Markdown Extensions](markdown.md#mermaid-diagrams).
-- **LLM files and Markdown mirrors**, redirects, and a sitemap. See [Generated Outputs](outputs.md).
+- **Home sections**: extra blocks with text, buttons, and cards on the home page. See [Home Page](../writing/home-page.md#home-sections).
+- **Code samples that are checked**: YAML, JSON, XML, and Liquid samples that don't parse fail the build. So do mistakes in Markdown.
+- **Mermaid** diagrams and **tabs** with any content. See [Markdown Extensions](../writing/markdown.md#tabs).
+- **LLM files and Markdown mirrors**, redirects, and a sitemap. See [Generated Outputs](../reference/outputs.md).

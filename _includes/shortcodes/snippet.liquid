@@ -5,7 +5,7 @@ params: [region, lang, meta]
 ---
 {%- comment -%}
   The code of a file of _snippets, or the part between its `#region name` and `#endregion` lines, as a code block. `meta`
-  is what a fence has after its language. Douze reads common web file types as text; others are named `file.cs.txt`.
+  is what a fence has after its language. Douze reads source code as text; a file of another type needs `.txt` after its name, like `file.xyz.txt`.
 {%- endcomment -%}
 {%- assign path = '/_snippets/' | append: file -%}
 {%- assign text_path = path | append: '.txt' -%}
@@ -35,12 +35,10 @@ params: [region, lang, meta]
 {%- if inside == false %}{% error "no region '" | append: region | append: "' in " | append: file %}{% endif -%}
 {%- endif -%}
 {%- if mirror -%}
-{%- assign newline = '
-' -%}
 {%- capture markdown %}```{{ language }}{% if meta %} {{ meta | raw }}{% endif %}
 {{ text | rstrip | raw }}
 ```{% endcapture -%}
-{{ markdown | replace: newline, "&NewLine;" | raw }}
+{{ markdown | raw }}
 {%- else -%}
 <pre data-lang="{{ language }}" data-meta="{{ meta }}"><code class="language-{{ language }}">{{ text }}</code></pre>
 {%- endif -%}

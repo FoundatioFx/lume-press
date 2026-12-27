@@ -20,6 +20,7 @@ vars:
   html-urls: true # redirect /page.html to /page/, for links from before a site had clean URLs
 
 markdown:
+  mermaid: true # diagrams are drawn by the build
   extensions:
     [strikethrough, pipetables, footnotes, tasklists, definitionlists, attributes, autolinks, emojis, alerts, customcontainers, cjk-friendly-emphasis]
   aside: # VitePress's custom containers
@@ -56,19 +57,19 @@ steps:
     inputs: "_content/**/llms*.txt.liquid"
     uses: frontmatter
     enabled: vars.llms
+  git: # the date of each page's last commit
+    needs: pages
+    uses: git
   permalink:
-    needs: [pages, llms-pages]
+    needs: [git, llms-pages]
     uses: permalink
-  collections:
+  collections: # and the sidebar, from the folders of _content
     needs: permalink
     uses: collect
-  paginate: # one page per entry of _data/redirects.yml
-    needs: [permalink, collections]
-    uses: paginate
 
-  # /guide/page.md next to /guide/page/, taken before Liquid so that shortcodes can write Markdown for it.
+  # /folder/page.md next to /folder/page/, taken before Liquid so that shortcodes can write Markdown for it.
   mirror:
-    needs: paginate
+    needs: permalink
     uses: fork
     match: ["**/*.md", "!index.md"]
     enabled: vars.llms
@@ -82,38 +83,32 @@ steps:
     uses: liquid
     match: ["**/*.{html,md,txt,xml}", "!**/llms*.txt"]
 
-  # The mirrors' text, without the marks that Douze leaves around the output of shortcodes for the markdown step. Our
-  # shortcodes write &NewLine;, because Douze drops the line breaks of a shortcode in another one's `source`.
-  mirror-text:
+  # Markdown to HTML. The mirrors stay Markdown.
+  check-markdown:
     needs: render
-    uses: replace
-    match: ["**/*.md", "!**/index.md"]
-    enabled: vars.llms
-    with:
-      tokens: { "\u001E": "", "\u001D": "\n", "&NewLine;": "\n" }
+    uses: check-markdown
+  markdown:
+    needs: check-markdown
+    uses: markdown
   mirrors:
-    needs: mirror-text
+    needs: markdown
     uses: collect
-    match: ["**/*.md", "!**/index.md"]
+    match: "**/*.md"
     enabled: vars.llms
     with:
       name: mirrors
       content: true
   llms:
-    needs: [mirror-text, mirrors]
+    needs: [markdown, mirrors]
     uses: liquid
     match: "**/llms*.txt"
     enabled: vars.llms
-
-  # Markdown to HTML.
-  markdown:
-    needs: llms
-    uses: markdown
   headings:
-    needs: markdown
+    needs: llms
     uses: headings
     with:
       levels: [2, 3, 4, 5, 6] # the layout picks the page's `outline` from these
+      ignore-classes: VPBadge
       anchors: true
       anchor-class: header-anchor
       anchor-html: "&#8203;" # VitePress's CSS draws the #
@@ -134,7 +129,15 @@ steps:
     needs: highlight
     uses: layout
 
-  # Redirects, checks, search, and output.
+  # Redirects, sitemap, checks, search, and output.
+  redirects:
+    needs: layout
+    uses: redirects
+    with:
+      data: _data/redirects.yml
+  sitemap:
+    needs: layout
+    uses: sitemap
   html-urls:
     needs: layout
     uses: fork
@@ -146,8 +149,10 @@ steps:
   links:
     needs: html-urls
     uses: links
+    with:
+      base-path: true # the path of site.url, for a site like https://org.github.io/my-project
   check-links:
-    needs: [links, search]
+    needs: [links, redirects, search]
     uses: check-links
   search:
     needs: links
@@ -159,5 +164,5 @@ steps:
       levels: [1, 2, 3, 4, 5, 6]
       ignore-classes: [header-anchor, lang, VPBadge]
   write:
-    needs: [links, search]
+    needs: [links, redirects, sitemap, search]
     uses: write

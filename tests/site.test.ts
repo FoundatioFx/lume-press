@@ -19,21 +19,20 @@ describe("the docs", () => {
   });
 
   test("have the docs layout", () => {
-    const html = site.read("guide/config/index.html")!;
+    const html = site.read("reference/config/index.html")!;
     expect(html).toContain("<title>Site Config | DouzePress</title>");
     expect(html).toContain('<div class="VPDoc has-sidebar has-aside">');
     expect(html).toContain('href="#titletemplate"');
     expect(html).toContain(
-      'href="https://github.com/FoundatioFx/lume-press/edit/main/_content/guide/config.md"',
+      'href="https://github.com/FoundatioFx/lume-press/edit/main/_content/reference/config.md"',
     );
   });
 
   test("have mirrors in Markdown, without the output of the HTML shortcodes", () => {
-    const markdown = site.read("guide/markdown.md")!;
+    const markdown = site.read("writing/markdown.md")!;
     const outside = markdown.replace(/^(`{3,})[\s\S]*?^\1$/gm, "");
     expect(markdown).not.toContain("\u001d");
     expect(markdown).not.toContain("\u001e");
-    expect(markdown).not.toContain("&NewLine;");
     expect(outside).not.toMatch(/<(div|pre|details|span)|{%/);
     expect(markdown).toContain('```cs title="Greeting.cs"\npublic sealed');
     expect(site.read("llms-full.txt")).toContain(markdown.trim());
@@ -41,13 +40,27 @@ describe("the docs", () => {
 
   test("are listed in llms.txt in the order of the sidebar", () => {
     const links = [
-      ...site.read("llms.txt")!.matchAll(/^- \[(.+?)\]\(.*?\/guide\/(.+?)\)/gm),
-    ].map(([, , path]) => path);
-    expect(links).toHaveLength(10);
-    expect(links.slice(0, 2)).toEqual([
-      "what-is-douzepress.md",
-      "getting-started.md",
+      ...site
+        .read("llms.txt")!
+        .matchAll(/^- \[.+?\]\(https:\/\/.*?\/(.+?)\)/gm),
+    ].map(([, path]) => path);
+    expect(links).toEqual([
+      "introduction/what-is-douzepress.md",
+      "introduction/getting-started.md",
+      "introduction/coming-from-vitepress.md",
+      "writing/markdown.md",
+      "writing/frontmatter.md",
+      "writing/home-page.md",
+      "reference/config.md",
+      "reference/navigation.md",
+      "reference/outputs.md",
+      "reference/vitepress-parity.md",
     ]);
+  });
+
+  test("leave badges out of the outline", () => {
+    const html = site.read("writing/frontmatter/index.html")!;
+    expect(html).toContain('href="#permalink" title="permalink"');
   });
 });
 
@@ -67,14 +80,17 @@ describe("pages", () => {
   collapsed: true
   items: [/bare/]
 `,
-      "_data/nav.yml": `
+      "_data/topnav.yml": `
 - { label: First, link: /a/, sections: [One] }
 - { label: Second, link: /c/, sections: [Two] }
 - { label: Away, link: "https://example.com/" }
 `,
       "_data/redirects.yml": "/old/: https://example.com/new",
       "_content/index.md": page("layout: home\nhero: { name: Hi }"),
-      "_content/a.md": page("", "# Page\n\n## Two\n\n### Three\n\n#### Four"),
+      "_content/a.md": page(
+        "aliases: [/before/]",
+        "# Page\n\n## Two\n\n### Three\n\n#### Four",
+      ),
       "_content/b.md": page(
         "outline: [3, 4]\nprev: false\nnext: Onward\ntitleTemplate: ':title!'",
         "## Two\n\n### Three\n\n#### Four\n\n##### Five",
@@ -113,6 +129,11 @@ Careful
 {% enddetails %}
 
 {% badge "beta", type: "warning" %}
+
+\`\`\`mermaid
+flowchart LR
+  A --> B
+\`\`\`
 `,
       ),
       "_content/code.md": page(
@@ -228,6 +249,7 @@ two
     expect(markdown).toContain(
       '<span class="VPBadge warning" dir="auto">beta</span>',
     );
+    expect(markdown).toMatch(/<figure class="diagram">[\s\S]*?<svg/);
   });
 
   test("code blocks mark lines, and keep each on its own line", () => {
@@ -259,7 +281,7 @@ two
   test("the sitemap and search leave pages out", () => {
     const sitemap = site.read("sitemap.xml")!;
     expect(sitemap).toContain("<loc>https://theme.foundatio.dev/a/</loc>");
-    expect(sitemap).not.toMatch(/bare|404|old/);
+    expect(sitemap).not.toMatch(/bare|404|old|before|\.html/);
     const { documents } = JSON.parse(
       site.read("assets/search/index.json")!,
     ) as {
@@ -267,7 +289,7 @@ two
     };
     const urls = documents.map(({ url }) => url);
     expect(urls).toContain("/a/#two");
-    expect(urls.filter((url) => /bare|404|old/.test(url))).toEqual([]);
+    expect(urls.filter((url) => /bare|404|old|before/.test(url))).toEqual([]);
   });
 
   test("redirects cover redirects.yml and .html URLs", () => {
@@ -275,6 +297,82 @@ two
       'url=https://example.com/new"',
     );
     expect(site.read("a.html")).toContain('url=/a/"');
+    expect(site.read("before/index.html")).toContain('url=../a/"');
+  });
+});
+
+describe("the sidebar of the folders", () => {
+  const pages = {
+    "_content/index.md": page("layout: home\nnav: { hidden: true }"),
+    "_content/changes.md": "---\ntitle: Changes\n---\n",
+    "_content/basics/basics.yml": "nav: { label: The Basics, order: 1 }",
+    "_content/basics/a.md":
+      "---\ntitle: Last\nnav: { order: 2, badge: new }\n---\n",
+    "_content/basics/b.md": "---\ntitle: First\nnav: { order: 1 }\n---\n",
+    "_content/extra/extra.yml": "nav: { collapsed: true }",
+    "_content/extra/index.md": "---\ntitle: Extra\n---\n",
+    "_content/extra/c.md": "---\ntitle: More\n---\n",
+    "_data/topnav.yml":
+      "[{ label: Basics, link: /basics/b/, sections: [The Basics] }]",
+  };
+  const labels = (html: string) => {
+    const [sidebar] = /<aside class="VPSidebar">[\s\S]*?<\/aside>/.exec(html)!;
+    return [...sidebar.matchAll(/level-(\d)[\s\S]*?<bdi>(.*?)</g)].map(
+      ([, level, label]) => `${level} ${label.trim()}`,
+    );
+  };
+
+  test("has a group per folder, described by front matter", async () => {
+    const site = await build(pages);
+    expect(site.ok, site.log).toBe(true);
+    const html = site.read("basics/a/index.html")!;
+    expect(labels(html)).toEqual([
+      "0 The Basics",
+      "1 First",
+      "1 Last",
+      "0 Changes",
+      "0 Extra",
+      "1 More",
+    ]);
+    expect(html).toContain('Last <span class="VPBadge tip" dir="auto">new<');
+    expect(html).toContain("VPSidebarItem level-0 collapsible collapsed");
+    expect(html).toMatch(/VPNavBarMenuLink active" href="\/basics\/b\/"/);
+    expect(html).toMatch(/pager-link next" href="\/changes\/"/);
+    expect(site.read("changes/index.html")).toMatch(
+      /pager-link next" href="\/extra\/"/,
+    );
+    expect(site.read("extra/index.html")).toMatch(
+      /pager-link next" href="\/extra\/c\/"/,
+    );
+    expect(site.read("llms.txt")).toMatch(
+      /## The Basics\n\n- \[First\][^\n]*\n- \[Last\][^\n]*\n[\s\S]*\[Changes\][\s\S]*## Extra\n\n- \[Extra\][^\n]*\n- \[More\]/,
+    );
+  });
+
+  test("can be part of a written one", async () => {
+    const site = await build({
+      ...pages,
+      "_data/sidebar.yml": `
+- label: Start here
+  items:
+    - /changes/
+    - { label: Examples, link: "https://example.com/examples" }
+- { label: Learn, folder: /basics/ }
+`,
+      "_content/extra/extra.yml":
+        "sidebar: [{ label: Reference, folder: /extra/ }]",
+    });
+    expect(site.ok, site.log).toBe(true);
+    expect(labels(site.read("changes/index.html")!)).toEqual([
+      "0 Start here",
+      "1 Changes",
+      "1 Examples",
+      "0 Learn",
+      "1 First",
+      "1 Last",
+    ]);
+    expect(labels(site.read("extra/c/index.html")!)).toContain("0 Reference");
+    expect(labels(site.read("extra/c/index.html")!)).toContain("1 More");
   });
 });
 
@@ -303,41 +401,45 @@ describe("switches", () => {
 });
 
 describe("a site under a path", () => {
-  test("is written whole into its folder, as the docs describe", async () => {
-    const root = new URL("../", import.meta.url);
-    const read = (path: string) => readFileSync(new URL(path, root), "utf8");
-    const site = await build(
-      {
-        "_data/site.yml": read("_data/site.yml").replace(
-          /^base: \/.*$/m,
-          "base: /my-project/",
-        ),
-        "douze.yml": read("douze.yml")
-          .replace("/assets/search/", "/my-project/assets/search/")
-          .replace(/url: https.*/, "url: https://org.github.io"),
-        "_content/my-project/index.md": page("", "[a](a.md)"),
-        "_content/my-project/a.md": page("description: About"),
-        "_data/sidebar.yml":
-          "[{ label: Docs, items: [/my-project/, /my-project/a/] }]",
-      },
-      { base: "my-project/" },
+  test("only needs the path in site.url, as the docs describe", async () => {
+    const config = readFileSync(
+      new URL("../douze.yml", import.meta.url),
+      "utf8",
     );
+    const site = await build({
+      "douze.yml": config.replace(
+        /url: https.*/,
+        "url: https://org.github.io/my-project",
+      ),
+      "_content/index.md": page(
+        "layout: home\nhero: { name: Hi, image: /icons/logo.svg, actions: [{ text: Go, link: /docs/a/ }] }",
+        "[a](docs/a.md)",
+      ),
+      "_content/icons/logo.svg": "<svg/>",
+      "_content/docs/a.md": page("description: About"),
+      "_data/redirects.yml": "/old/: /docs/a/",
+    });
     expect(site.ok, site.log).toBe(true);
-    expect(site.read("my-project/index.html")).toContain(
-      '<a href="/my-project/a/">a</a>',
+    const home = site.read("index.html")!;
+    expect(home).toContain('<a href="/my-project/docs/a/">a</a>');
+    expect(home).toContain('src="/my-project/icons/logo.svg"');
+    expect(home).toContain('base:"/my-project/"');
+    const urls = [...home.matchAll(/(?:href|src)="(\/[^"]*)"/g)];
+    expect(urls.filter(([, url]) => !url.startsWith("/my-project/"))).toEqual(
+      [],
     );
-    expect(site.read("my-project/404.html")).toContain('href="/my-project/"');
-    expect(site.read("my-project/assets/search/index.json")).toContain(
-      "/my-project/a/",
+    expect(home).not.toContain("/my-project/my-project/");
+    expect(site.read("404.html")).toContain('href="/my-project/"');
+    expect(site.read("docs/a/index.html")).toContain(
+      'rel="canonical" href="https://org.github.io/my-project/docs/a/"',
     );
-    expect(site.read("my-project/robots.txt")).toContain(
-      "https://org.github.io/my-project/sitemap.xml",
+    expect(site.read("docs/a.html")).toContain('url=/my-project/docs/a/"');
+    expect(site.read("old/index.html")).toContain('url=../docs/a/"');
+    expect(site.read("sitemap.xml")).toContain(
+      "<loc>https://org.github.io/my-project/docs/a/</loc>",
     );
-    expect(site.read("my-project/llms.txt")).toContain(
-      "(https://org.github.io/my-project/a.md): About",
-    );
-    expect(site.read("my-project/llms.txt")).toContain(
-      "(https://org.github.io/my-project/)",
+    expect(site.read("llms.txt")).toContain(
+      "(https://org.github.io/my-project/docs/a.md): About",
     );
   });
 });
@@ -354,15 +456,16 @@ describe("mistakes fail the build", () => {
     ],
     [
       "a snippet that isn't text",
-      '{% snippet "binary.cs" %}',
-      "add .txt to the name of _snippets/binary.cs",
+      '{% snippet "binary.xyz" %}',
+      "add .txt to the name of _snippets/binary.xyz",
     ],
+    ["a mistake in Markdown", "##Title", "heading-space"],
     ["a sample that doesn't parse", "```json\n{\n```", "check-code"],
   ])("%s", async (_, body, message) => {
     const site = await build({
       "_content/a.md": page("", body),
       "_data/sidebar.yml": "[/a/]",
-      "_snippets/binary.cs": "class A;",
+      "_snippets/binary.xyz": "class A;",
     });
     expect(site.ok).toBe(false);
     expect(site.log).toContain(message);

@@ -2,6 +2,8 @@
 title: Markdown Extensions
 description: Every Markdown extension DouzePress supports, with its input and rendered output.
 outline: deep
+nav:
+  order: 1
 ---
 
 # Markdown Extensions
@@ -31,14 +33,14 @@ Link to the `.md` file of another page. The link also works in your editor and o
 **Input**
 
 ```md
-[Getting Started](getting-started.md) <!-- a page in this folder -->
-[Navigation](navigation.md#sidebar) <!-- a heading on another page -->
+[Front Matter](frontmatter.md) <!-- a page in this folder -->
+[Navigation](../reference/navigation.md#sidebar) <!-- a heading of a page in another folder -->
 [Home](/) <!-- a URL of the site -->
 ```
 
 **Output**
 
-[Getting Started](getting-started.md), [Navigation](navigation.md#sidebar), and [Home](/).
+[Front Matter](frontmatter.md), [Navigation](../reference/navigation.md#sidebar), and [Home](/).
 
 Links are checked when the site builds, so a broken link or a missing anchor fails the build instead of shipping.
 
@@ -182,7 +184,7 @@ Danger zone, do not proceed
 Danger zone, do not proceed
 :::
 
-The default titles are in [`douze.yml`](config.md#containers).
+The default titles are in [`douze.yml`](../reference/config.md#containers).
 
 ### Details
 
@@ -303,7 +305,7 @@ Badges add a status to headings and text. The `type` is `info`, `tip` (the defau
 
 ### Title {% badge "caution", type: "danger" %}
 
-A badge is part of the heading's anchor, so give the heading [its own](#custom-anchors). The sidebar can show badges, too: see [Sidebar](navigation.md#sidebar).
+A badge is part of the heading's anchor, so give the heading [its own](#custom-anchors). The sidebar can show badges, too: see [Sidebar](../reference/navigation.md#sidebar).
 
 ## Syntax Highlighting in Code Blocks
 
@@ -487,7 +489,7 @@ export default {
 
 ## Line Numbers
 
-`showLineNumbers` turns on line numbers for a block, and `startLineNumber` sets the first one. The [`highlight` step](config.md#code-themes) can show them on every block.
+`showLineNumbers` turns on line numbers for a block, and `startLineNumber` sets the first one. The [`highlight` step](../reference/config.md#code-themes) can show them on every block.
 
 **Input**
 
@@ -581,7 +583,7 @@ The `snippet` shortcode shows a file of `_snippets/`, so examples stay in sync w
 
 The language is the file's extension. `lang: "ts"` changes it.
 
-Douze reads web file types, like `.js`, `.ts`, `.css`, `.json`, `.yml`, and `.html`, as text. Add `.txt` to the names of other files: `greeting.cs` above is the file `_snippets/greeting.cs.txt`.
+Douze reads the source code of common languages as text. For a file it doesn't know, add `.txt` to its name: the snippet `config.xyz` can be the file `_snippets/config.xyz.txt`.
 
 ## Code Groups
 
@@ -617,6 +619,52 @@ $ pnpm install
 {% snippet "greeting.cs", meta: 'title="Greeting.cs"' %}
 {% endcode_group %}
 
+## Tabs {% badge "Douze" %} {#tabs}
+
+Tabs hold any Markdown, not only code. Choosing one selects the same tab in the other groups of that name, on every page, and the browser remembers it.
+
+**Input**
+
+````md
+::::tabs[Operating system]
+:::tab[Linux and macOS]
+Run the script in a terminal:
+
+```sh
+$ ./install.sh
+```
+:::
+:::tab[Windows]
+Run the script in PowerShell:
+
+```powershell
+./install.ps1
+```
+:::
+::::
+````
+
+**Output**
+
+::::tabs[Operating system]
+:::tab[Linux and macOS]
+Run the script in a terminal:
+
+```sh
+$ ./install.sh
+```
+:::
+:::tab[Windows]
+Run the script in PowerShell:
+
+```powershell
+./install.ps1
+```
+:::
+::::
+
+A block needs more colons than the blocks inside it. Without JavaScript, every tab shows under its label.
+
 ## Markdown File Inclusion
 
 `include_markdown` includes another Markdown file. Paths that start with `./` or `../` are relative to the page.
@@ -647,9 +695,9 @@ Can be created using `_data/site.yml`.
 
 `permalink: false` keeps the file from being a page of its own.
 
-## Mermaid Diagrams {% badge "DouzePress" %} {#mermaid-diagrams}
+## Mermaid Diagrams {% badge "Douze" %} {#mermaid-diagrams}
 
-`mermaid` code blocks render as diagrams. Mermaid loads only on pages that have one, and diagrams redraw when the appearance changes.
+`mermaid` code blocks render as diagrams. The build draws them as SVG, so pages load no script, and they follow the appearance switch. `title="..."` after the language adds a caption.
 
 **Input**
 

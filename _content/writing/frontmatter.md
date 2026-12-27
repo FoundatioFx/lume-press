@@ -4,7 +4,9 @@ description: Page options set in front matter, from layout and outline to the si
 outline: [2, 3]
 next:
   text: Set up the home page
-  link: /guide/home-page/
+  link: /writing/home-page/
+nav:
+  order: 2
 ---
 
 # Front Matter
@@ -21,20 +23,20 @@ outline: deep
 This page sets `outline: [2, 3]` and a custom [`next`](#prev-and-next) link in its own front matter.
 
 ::: tip A whole folder at once
-Any of these can be set for every page of a folder, in a YAML file inside it: `_content/blog/blog.yml` with `aside: false` hides the outline of every page of `blog`. It's how a folder gets [its own sidebar](navigation.md#more-than-one-sidebar), too.
+Any of these can be set for every page of a folder, in a YAML file inside it: `_content/blog/blog.yml` with `aside: false` hides the outline of every page of `blog`. It's how a folder gets [its own sidebar](../reference/navigation.md#more-than-one-sidebar), too.
 :::
 
 ## title
 
 - Type: `string`
 
-The page's title, used in the `<title>`, the sidebar, prev/next links, and search. Set it on every page: without it, the sidebar shows the page's URL.
+The page's title, used in the `<title>`, the sidebar, prev/next links, and search. Set it on every page: without it, the sidebar shows the name of its file.
 
 ## titleTemplate
 
 - Type: `string | boolean`
 
-Overrides the site's [`titleTemplate`](config.md#titletemplate) for this page. `false` uses the title alone.
+Overrides the site's [`titleTemplate`](../reference/config.md#titletemplate) for this page. `false` uses the title alone.
 
 ## description
 
@@ -46,13 +48,13 @@ The page's meta description. Defaults to the site description. `llms.txt` shows 
 
 - Type: `string`
 
-HTML for the page's `<head>`, after the site's [`head`](config.md#head). VitePress takes a list of tags here instead.
+HTML for the page's `<head>`, after the site's [`head`](../reference/config.md#head). VitePress takes a list of tags here instead.
 
 ## lang, image {% badge "DouzePress" %} {#lang-image}
 
 - Type: `string`
 
-`lang` is the page's language, when it isn't the site's [`lang`](config.md#lang). `image` is the picture that social networks show with a link to the page, and defaults to the site's `icon`.
+`lang` is the page's language, when it isn't the site's [`lang`](../reference/config.md#lang). `image` is the picture that social networks show with a link to the page, and defaults to the site's `icon`.
 
 ## layout
 
@@ -71,6 +73,18 @@ An empty `layout: ""` writes the page with no layout at all, and any other name 
 
 The page's URL, when it shouldn't follow its folder and file name. `false` leaves the page out, for a file that only other pages include.
 
+## nav {% badge "Douze" %} {#nav}
+
+- Type: `{ order?: number; label?: string; badge?: string | object; hidden?: boolean }`
+
+The page's place and look in the [sidebar](../reference/navigation.md#sidebar).
+
+## aliases {% badge "Douze" %} {#aliases}
+
+- Type: `string[]`
+
+Old URLs of the page, which [redirect](../reference/outputs.md#redirects) to it.
+
 ## navbar, sidebar, aside, footer
 
 - Type: `boolean`
@@ -82,19 +96,19 @@ Set any of these to `false` to hide that part of the layout on the page.
 
 - Type: `number | [number, number] | "deep" | false`
 
-The heading levels shown in "On this page": one level, a range, `"deep"` for 2 through 6, or `false` to hide it. The site-wide default is [`outline`](config.md#outline).
+The heading levels shown in "On this page": one level, a range, `"deep"` for 2 through 6, or `false` to hide it. The site-wide default is [`outline`](../reference/config.md#outline).
 
 ## editLink, lastUpdated
 
 - Type: `boolean`
 
-Set to `false` to hide the [edit link](config.md#editlink) or the [last updated](config.md#lastupdated) time on the page.
+Set to `false` to hide the [edit link](../reference/config.md#editlink) or the [last updated](../reference/config.md#lastupdated) time on the page.
 
 ## updated {% badge "DouzePress" %} {#updated}
 
 - Type: `date`
 
-Sets the page's last updated time instead of reading it from the file. It's also the sitemap's `lastmod`.
+Sets the page's last updated time instead of the date of its last commit. It's also the sitemap's `lastmod`.
 
 ## prev and next
 
@@ -106,7 +120,7 @@ Overrides the previous and next links in the doc footer, which otherwise follow 
 prev: false
 next:
   text: Set up the home page
-  link: /guide/home-page/
+  link: /writing/home-page/
 ```
 
 ## pageClass
@@ -119,7 +133,7 @@ A class added to the layout's root element, for page-specific styles.
 
 - Type: `boolean`
 
-Set to `false` to leave the page out of [local search](outputs.md#local-search), or of the [sitemap](outputs.md#sitemap). Pages out of the sitemap are also marked `noindex`. `sitemap` is a DouzePress extra.
+Set to `false` to leave the page out of [local search](../reference/outputs.md#local-search), or of the [sitemap](../reference/outputs.md#sitemap). Pages out of the sitemap are also marked `noindex`. `sitemap` is a DouzePress extra.
 
 ## Home page keys
 

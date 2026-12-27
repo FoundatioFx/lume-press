@@ -1,0 +1,20 @@
+{%- comment -%}
+  The pages of sidebar `items`, those of nested groups too: a list of links to their Markdown, or with `full`, the
+  Markdown itself, each page after a line.
+{%- endcomment -%}
+{%- for item in items -%}
+{%- assign target = nil -%}
+{%- if item.link %}{% assign target = collections.urls[item.link] %}{% endif -%}
+{%- assign path = item.link | append: '.md' | replace: '/.md', '.md' -%}
+{%- assign mirror_page = mirrors.urls[path] -%}
+{%- if full and mirror_page %}
+
+---
+
+{{ mirror_page.content | strip }}
+{%- elsif target and full != true -%}
+{%- unless mirror_page %}{% assign path = item.link %}{% endunless -%}
+- [{{ item | nav_label }}]({{ path | absolute_url }}){% if target.data.description %}: {{ target.data.description }}{% endif %}
+{% endif -%}
+{%- if item.items %}{% render 'partials/llms-pages', items: item.items, full: full %}{% endif -%}
+{%- endfor -%}

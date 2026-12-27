@@ -2,10 +2,9 @@ import { defineConfig } from "vitepress";
 import { douzeMarkdown } from "./douze-markdown.ts";
 
 // A VitePress build of the DouzePress docs, to compare the two themes page by
-// page (see _content/guide/vitepress-parity.md). This mirrors _data/: keep the
-// two in sync.
+// page (see _content/reference/vitepress-parity.md). This mirrors _data/ and the
+// sidebar: keep them in sync.
 
-const reference = "(?:config|navigation|outputs|vitepress-parity)";
 const badge = (text: string, type: string) =>
   `<span class="VPBadge ${type}" dir="auto">${text}</span>`;
 
@@ -13,7 +12,7 @@ export default defineConfig({
   srcDir: "../_content",
   srcExclude: ["**/_*.md"],
   // DouzePress generates these; VitePress doesn't.
-  ignoreDeadLinks: [/^\/llms(?:-full)?\.txt$/, /^\/guide\/outputs$/],
+  ignoreDeadLinks: [/^\/llms(?:-full)?\.txt$/, /^\/reference\/outputs$/],
   title: "DouzePress",
   description: "The VitePress default theme, for Douze",
   cleanUrls: true,
@@ -28,16 +27,6 @@ export default defineConfig({
     ],
     ["meta", { name: "theme-color", content: "#3c8772" }],
   ],
-  markdown: {
-    config(md) {
-      // Mermaid blocks, as DouzePress renders them; the theme draws them.
-      const fence = md.renderer.rules.fence!;
-      md.renderer.rules.fence = (tokens, index, ...rest) =>
-        tokens[index].info.trim() === "mermaid"
-          ? `<pre class="mermaid" v-pre>${md.utils.escapeHtml(tokens[index].content)}</pre>\n`
-          : fence(tokens, index, ...rest);
-    },
-  },
   vite: {
     // The files of _content that VitePress would keep in a public folder.
     publicDir: "../_content",
@@ -57,13 +46,13 @@ export default defineConfig({
     nav: [
       {
         text: "Guide",
-        link: "/guide/what-is-douzepress",
-        activeMatch: `^/guide/(?!${reference}\\b)`,
+        link: "/introduction/what-is-douzepress",
+        activeMatch: "^/(?:introduction|writing)/",
       },
       {
         text: "Reference",
-        link: "/guide/config",
-        activeMatch: `^/guide/${reference}\\b`,
+        link: "/reference/config",
+        activeMatch: "^/reference/",
       },
       {
         text: "Resources",
@@ -91,42 +80,43 @@ export default defineConfig({
         ],
       },
     ],
-    sidebar: {
-      "/guide/": [
-        {
-          text: "Introduction",
-          items: [
-            { text: "What is DouzePress?", link: "/guide/what-is-douzepress" },
-            { text: "Getting Started", link: "/guide/getting-started" },
-            {
-              text: "Coming from VitePress",
-              link: "/guide/coming-from-vitepress",
-            },
-          ],
-        },
-        {
-          text: "Writing",
-          items: [
-            { text: "Markdown Extensions", link: "/guide/markdown" },
-            { text: "Front Matter", link: "/guide/frontmatter" },
-            { text: "Home Page", link: "/guide/home-page" },
-          ],
-        },
-        {
-          text: "Reference",
-          items: [
-            { text: "Site Config", link: "/guide/config" },
-            { text: "Navigation", link: "/guide/navigation" },
-            {
-              text: `Generated Outputs ${badge("extra", "tip")}`,
-              docFooterText: "Generated Outputs",
-              link: "/guide/outputs",
-            },
-            { text: "VitePress Parity", link: "/guide/vitepress-parity" },
-          ],
-        },
-      ],
-    },
+    sidebar: [
+      {
+        text: "Introduction",
+        items: [
+          {
+            text: "What is DouzePress?",
+            link: "/introduction/what-is-douzepress",
+          },
+          { text: "Getting Started", link: "/introduction/getting-started" },
+          {
+            text: "Coming from VitePress",
+            link: "/introduction/coming-from-vitepress",
+          },
+        ],
+      },
+      {
+        text: "Writing",
+        items: [
+          { text: "Markdown Extensions", link: "/writing/markdown" },
+          { text: "Front Matter", link: "/writing/frontmatter" },
+          { text: "Home Page", link: "/writing/home-page" },
+        ],
+      },
+      {
+        text: "Reference",
+        items: [
+          { text: "Site Config", link: "/reference/config" },
+          { text: "Navigation", link: "/reference/navigation" },
+          {
+            text: `Generated Outputs ${badge("extra", "tip")}`,
+            docFooterText: "Generated Outputs",
+            link: "/reference/outputs",
+          },
+          { text: "VitePress Parity", link: "/reference/vitepress-parity" },
+        ],
+      },
+    ],
     socialLinks: [
       {
         icon: "github",

@@ -3,7 +3,7 @@
 {%- assign source = collections.urls[clean_url].inputPath | remove_first: '/' -%}
 {%- assign show_edit = false -%}{%- if site.editLink and editLink != false %}{% assign show_edit = true %}{% endif -%}
 {%- assign show_updated = false -%}{%- if site.lastUpdated and lastUpdated != false %}{% assign show_updated = true %}{% endif -%}
-{%- assign neighbors = sidebar | nav_flatten | nav_prev_next: url -%}
+{%- assign neighbors = sidebar | nav_prev_next: url, across: true -%}
 {%- capture previous_link %}{% unless prev == false %}{% render 'partials/pager', item: neighbors.prev, override: prev, class: 'prev', label: 'previousPage' %}{% endunless %}{% endcapture -%}
 {%- capture next_link %}{% unless next == false %}{% render 'partials/pager', item: neighbors.next, override: next, class: 'next', label: 'nextPage' %}{% endunless %}{% endcapture -%}
 {%- if show_edit or show_updated or previous_link != '' or next_link != '' -%}
@@ -14,7 +14,7 @@
 <div class="edit-link"><a class="VPLink link vp-external-link-icon no-icon edit-link-button" href="{{ site.editLink | replace: ':path', source }}" target="_blank" rel="noreferrer"><span class="vpi-square-pen edit-link-icon"></span> {{ 'editLink' | t }}</a></div>
 {%- endif -%}
 {%- if show_updated -%}
-{%- assign date = updated | default: page.date -%}
+{%- assign date = updated | default: page.updated -%}
 <div class="last-updated"><p class="VPLastUpdated"><bdi>{{ 'lastUpdated' | t }}:</bdi><time dir="auto" datetime="{{ date | date_to_xmlschema | raw }}">{{ date | date: '%b %-d, %Y, %-I:%M:%S %p' }}</time></p></div>
 {%- endif -%}
 </div>

@@ -11,9 +11,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ description | default: site.description }}">
-  <link rel="preload" href="{{ site.base }}assets/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ site.base }}assets/vitepress.css">
-  <link rel="stylesheet" href="{{ site.base }}assets/site.css">
+  <link rel="preload" href="/assets/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/vitepress.css">
+  <link rel="stylesheet" href="/assets/site.css">
   {%- if site.icon %}
   <link rel="icon" href="{{ site.icon }}">
   {%- endif %}
@@ -35,8 +35,8 @@
   {%- endif %}
   <meta name="twitter:card" content="{% if image %}summary_large_image{% else %}summary{% endif %}">
   {{ site.head | raw }}{{ head | raw }}
-  <script>window.douzepress={base:{{ site.base | json }},labels:{{ i18n[site.locales.default] | json }}};</script>
-  <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",t=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?t:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+  <script>window.douzepress={base:{{ '/' | relative_url | json }},labels:{{ i18n[site.locales.default] | json }}};</script>
+  <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",t=window.matchMedia("(prefers-color-scheme: dark)").matches;const d=!e||e==="auto"?t:e==="dark",r=document.documentElement;r.classList.toggle("dark",d);r.dataset.theme=d?"dark":"light"})();</script>
   <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
 </head>
 <body>
@@ -53,6 +53,6 @@
       {%- if site.footer.copyright %}<p class="copyright"><bdi>{{ site.footer.copyright | raw }}</bdi></p>{% endif -%}
     </div></footer>{% endif %}
   </div></div>
-  <script type="module" src="{{ site.base }}assets/site.js"></script>
+  <script type="module" src="/assets/site.js"></script>
 </body>
 </html>

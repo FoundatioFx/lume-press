@@ -1,2 +1,12 @@
-# Old paths and where they went. Each is a page that redirects at once and keeps the URL's #hash.
-/guide/: /guide/what-is-douzepress/
+# Old URLs and where they went. Each is a page that redirects at once and keeps the URL's query and #hash.
+/guide/: /introduction/what-is-douzepress/
+/guide/what-is-douzepress/: /introduction/what-is-douzepress/
+/guide/getting-started/: /introduction/getting-started/
+/guide/coming-from-vitepress/: /introduction/coming-from-vitepress/
+/guide/markdown/: /writing/markdown/
+/guide/frontmatter/: /writing/frontmatter/
+/guide/home-page/: /writing/home-page/
+/guide/config/: /reference/config/
+/guide/navigation/: /reference/navigation/
+/guide/outputs/: /reference/outputs/
+/guide/vitepress-parity/: /reference/vitepress-parity/

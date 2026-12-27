@@ -3,7 +3,7 @@
  * `vitepress-reference/`: every page, at several widths, in light and dark
  * mode, by visible text and by pixels. Writes a report and diff images.
  *
- *   vp run compare:vitepress [--no-build] [--page /guide/markdown] [--out dir]
+ *   vp run compare:vitepress [--no-build] [--page /writing/markdown] [--out dir]
  *
  * Needs Chromium for Playwright: `vpx playwright install chromium`.
  */
@@ -158,7 +158,7 @@ async function comparePage(
     }
   };
 
-  // DouzePress pages live at pretty URLs (`/guide/page/`), VitePress's at clean ones.
+  // DouzePress pages live at pretty URLs (`/writing/page/`), VitePress's at clean ones.
   const [expected, actual] = await Promise.all([
     capture(vitepress.url + path),
     capture(path === "/" ? douzepress.url : `${douzepress.url}${path}/`),
@@ -179,19 +179,12 @@ async function comparePage(
   };
 }
 
-/** Waits for web fonts and Mermaid diagrams, then for transitions to finish. */
+/** Waits for web fonts and transitions, and hides what only Douze has. */
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
-  await page
-    .waitForFunction(
-      () =>
-        [...document.querySelectorAll(".mermaid")].every((node) =>
-          node.querySelector("svg"),
-        ),
-      undefined,
-      { timeout: 10_000 },
-    )
-    .catch(() => {});
+  await page.addStyleTag({
+    content: "figure.diagram, .douze-tabs { display: none !important }",
+  });
   await page.waitForTimeout(300);
 }
 

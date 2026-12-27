@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
@@ -23,10 +23,10 @@ export type Site = {
 
 const folders: string[] = [];
 
-/** Builds the theme with Douze, with `files` written over a copy of this repository's site. `base` is a folder of `_content`, like `my-project/`, for the pages. */
+/** Builds the theme with Douze, with `files` written over a copy of this repository's site. */
 export async function build(
   files: Record<string, string> = {},
-  { docs = false, args = [] as string[], base = "" } = {},
+  { docs = false, args = [] as string[] } = {},
 ): Promise<Site> {
   const folder = mkdtempSync(join(tmpdir(), "douzepress-test-"));
   folders.push(folder);
@@ -39,19 +39,15 @@ export async function build(
     "_includes",
     "_snippets",
     "_themes",
-    ...["llms.txt", "llms-full.txt", "sitemap.xml", "robots.txt"].map(
-      (name) => `_content/${name}.liquid`,
-    ),
-    "_content/redirects.html",
+    "_content/llms.txt.liquid",
+    "_content/llms-full.txt.liquid",
     ...content,
   ]) {
-    const target = path.replace(/^_content\//, `_content/${base}`);
-    cpSync(join(root, path), join(folder, target), { recursive: true });
+    cpSync(join(root, path), join(folder, path), { recursive: true });
   }
   const defaults = {
-    [`_content/${base}index.md`]: "---\ntitle: Home\n---\n",
-    "_data/nav.yml": "[]",
-    "_data/sidebar.yml": "[]",
+    "_content/index.md": "---\ntitle: Home\n---\n",
+    "_data/topnav.yml": "[]",
     "_data/redirects.yml": "{}",
   };
   for (const [path, text] of Object.entries(
@@ -61,6 +57,8 @@ export async function build(
     writeFileSync(join(folder, path), text);
   }
 
+  // Page dates come from Git, which warns outside of a repository.
+  execFileSync("git", ["init", "--quiet", folder]);
   const output = join(folder, "_site");
   const { log, ok } = await new Promise<Pick<Site, "log" | "ok">>((resolve) =>
     execFile(

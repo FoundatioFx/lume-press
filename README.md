@@ -25,16 +25,16 @@ douze serve
 
 | Path        | What it holds                                                         |
 | ----------- | --------------------------------------------------------------------- |
-| `_content`  | Pages, styles, scripts, and other files to publish                    |
-| `_data`     | Site settings, nav bar, sidebar, social links, redirects, and UI text |
+| `_content`  | Pages, in the folders of the sidebar, and other files to publish      |
+| `_data`     | Site settings, nav bar, social links, redirects, and UI text          |
 | `_includes` | Layouts, partials, and shortcodes                                     |
 | `_snippets` | Code that pages import with the `snippet` shortcode                   |
 | `_themes`   | Colors for code blocks                                                |
 | `douze.yml` | The build, with switches for search, LLM files, and `.html` redirects |
 
-[Getting Started](https://theme.foundatio.dev/guide/getting-started/) says what
+[Getting Started](https://theme.foundatio.dev/introduction/getting-started/) says what
 to delete from your copy, and
-[Coming from VitePress](https://theme.foundatio.dev/guide/coming-from-vitepress/)
+[Coming from VitePress](https://theme.foundatio.dev/introduction/coming-from-vitepress/)
 maps VitePress's config and Markdown to DouzePress.
 
 ## Development
@@ -58,12 +58,12 @@ DouzePress tracks the `vitepress` dev dependency (currently
 - `vp run sync:vitepress` regenerates `_content/assets/vitepress.css`, the Inter
   fonts, and `_themes` from the installed packages.
 - [`vitepress-reference/`](vitepress-reference) builds `_content/` with
-  VitePress, with its config mirroring `_data/`.
+  VitePress, with its config mirroring `_data/` and the sidebar.
 - `vp run compare:vitepress` builds both sites and compares every page by text
   and pixels, at three widths in light and dark mode. It needs Chromium:
   `vpx playwright install chromium`.
 
-[VitePress Parity](https://theme.foundatio.dev/guide/vitepress-parity/)
+[VitePress Parity](https://theme.foundatio.dev/reference/vitepress-parity/)
 lists the known differences and the upgrade steps.
 
 ## License

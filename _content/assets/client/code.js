@@ -1,4 +1,4 @@
-/** Code block copy buttons, code group tabs, and Mermaid diagrams (ported from VitePress where it has them). */
+/** Code block copy buttons and code group tabs, ported from VitePress. */
 const shellLanguages = ["shellscript", "shell", "bash", "sh", "zsh"];
 const copyTimeouts = new WeakMap();
 
@@ -92,43 +92,4 @@ function activateCodeGroupTab(input) {
   group
     .querySelector(`label[for="${input.id}"]`)
     ?.scrollIntoView({ block: "nearest" });
-}
-
-// Mermaid loads only on pages with diagrams, and re-renders when the appearance changes.
-const mermaidUrl =
-  "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
-const diagrams = [...document.querySelectorAll(".mermaid")].map((node) => ({
-  node,
-  source: node.textContent ?? "",
-}));
-
-async function renderDiagrams() {
-  const { default: mermaid } = await import(mermaidUrl);
-  mermaid.initialize({
-    startOnLoad: false,
-    theme: document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "default",
-  });
-  for (const { node, source } of diagrams) {
-    node.removeAttribute("data-processed");
-    node.textContent = source;
-  }
-  await mermaid.run({ nodes: diagrams.map(({ node }) => node) });
-}
-
-if (diagrams.length > 0) {
-  const root = document.documentElement;
-  let dark = root.classList.contains("dark");
-  const render = () =>
-    renderDiagrams().catch((error) =>
-      console.error("Failed to render Mermaid diagrams.", error),
-    );
-  void render();
-  new MutationObserver(() => {
-    if (dark !== root.classList.contains("dark")) {
-      dark = !dark;
-      void render();
-    }
-  }).observe(root, { attributeFilter: ["class"] });
 }

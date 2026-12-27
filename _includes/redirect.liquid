@@ -1,3 +1,3 @@
-{%- comment -%} A page that redirects to `to` and keeps the URL's #hash. {%- endcomment -%}
+{%- comment -%} The page at a `.html` URL, which redirects to the clean URL `to` and keeps the URL's #hash. {%- endcomment -%}
 {%- assign target = to | replace: 'index.html', '' -%}
-<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={{ target }}"><link rel="canonical" href="{{ target | absolute_url }}"><title>Redirecting...</title><script>const target={{ target | json }};location.replace(target+(target.includes("#")?"":location.hash));</script></head><body><p>Redirecting to <a href="{{ target }}">{{ target }}</a>.</p></body></html>
+<!doctype html><html><head><meta charset="utf-8"><title>Redirecting...</title><meta name="robots" content="noindex"><link rel="canonical" href="{{ target | absolute_url }}"><script>location.replace({{ target | relative_url | json }}+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url={{ target | relative_url }}"></noscript></head><body><p>Redirecting to <a href="{{ target }}">{{ target }}</a>.</p></body></html>

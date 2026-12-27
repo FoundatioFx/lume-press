@@ -1,10 +1,10 @@
 {%- comment -%} VitePress's `VPNav`: the bar, its ⋯ menu, and the full-screen menu of small screens. {%- endcomment -%}
 {%- assign section = sidebar | nav_section: url | nav_label -%}
-{%- assign items = nav | nav_active: url -%}
+{%- assign items = topnav | nav_active: url -%}
 <header class="VPNav">
   <div class="VPNavBar{% if has_sidebar %} has-sidebar{% endif %}{% if has_outline and is_home != true %} has-local-nav{% endif %}{% if is_home %} home{% endif %} top">
     <div class="wrapper"><div class="container">
-      <div class="title"><div class="VPNavBarTitle{% if has_sidebar %} has-sidebar{% endif %}"><a class="title" href="{{ site.base }}" title="{{ site.title }}">
+      <div class="title"><div class="VPNavBarTitle{% if has_sidebar %} has-sidebar{% endif %}"><a class="title" href="/" title="{{ site.title }}">
         {%- if site.logo.dark -%}
         <img class="VPImage dark logo" src="{{ site.logo.dark }}" alt="" decoding="async"><img class="VPImage light logo" src="{{ site.logo.light }}" alt="" decoding="async">
         {%- elsif site.logo -%}

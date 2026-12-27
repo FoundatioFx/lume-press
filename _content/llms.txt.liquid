@@ -1,10 +1,9 @@
 # {{ site.title }}
 
 > {{ site.description }}
-{% assign groups = sidebar | nav_active: url -%}
-{% for group in groups %}
-## {{ group | nav_label }}
+{% assign items = sidebar | nav_active: url -%}
+{% for item in items %}
+{% if item.items %}## {{ item | nav_label }}
 
-{% assign items = group.items | nav_flatten -%}
-{% for item in items %}{% assign target = collections.urls[item.link] %}{% if target %}{% assign link = item.link | append: '.md' | replace: '/.md', '.md' %}{% if item.link == site.base or mirrors.urls[link] == nil %}{% assign link = item.link %}{% endif %}- [{{ item | nav_label }}]({{ link | absolute_url }}){% if target.data.description %}: {{ target.data.description }}{% endif %}
-{% endif %}{% endfor %}{% endfor -%}
+{% endif %}{% assign group = items | slice: forloop.index0, 1 %}{% render 'partials/llms-pages', items: group %}
+{%- endfor -%}

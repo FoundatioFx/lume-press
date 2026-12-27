@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOUZE_VERSION: 1.0.0-preview.73
+  DOUZE_VERSION: 0.6.1
 
 jobs:
   build:
@@ -31,9 +31,6 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --version "$DOUZE_VERSION" --no-modify-path
           echo "$HOME/.douze/bin" >> "$GITHUB_PATH"
-
-      - name: Set Page Dates From Git
-        run: ./scripts/git-mtime.sh
 
       - name: Build
         run: douze

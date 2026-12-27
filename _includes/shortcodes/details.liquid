@@ -3,13 +3,9 @@ block: true
 args: [title]
 params: [open]
 ---
-{%- if mirror -%}
-{%- assign newline = '
-' -%}
-{%- capture markdown %}**{{ title | default: 'Details' | raw }}**
+{%- if mirror %}**{{ title | default: 'Details' | raw }}**
 
-{{ source | raw }}{% endcapture -%}
-{{ markdown | replace: newline, "&NewLine;" | raw }}
+{{ source | raw }}
 {%- else -%}
 <details class="custom-block custom-block--details"{% if open %} open{% endif %}><summary>{{ title | default: 'Details' | markdownify: inline: true }}</summary>
 {{ body }}</details>

@@ -16,12 +16,18 @@ function sync() {
   }
 }
 
+/** The class is VitePress's. Douze's diagrams follow `data-theme`. */
+function apply(dark) {
+  root.classList.toggle("dark", dark);
+  root.dataset.theme = dark ? "dark" : "light";
+}
+
 function setDark(dark) {
   // Suppress transitions while colors flip, as VitePress does.
   const style = document.createElement("style");
   style.textContent = "*,*::before,*::after{transition:none!important}";
   document.head.append(style);
-  root.classList.toggle("dark", dark);
+  apply(dark);
   localStorage.setItem(
     storageKey,
     dark === prefersDark.matches ? "auto" : dark ? "dark" : "light",
@@ -39,7 +45,7 @@ for (const button of switches) {
 
 prefersDark.addEventListener("change", (event) => {
   if ((localStorage.getItem(storageKey) ?? "auto") === "auto") {
-    root.classList.toggle("dark", event.matches);
+    apply(event.matches);
     sync();
   }
 });

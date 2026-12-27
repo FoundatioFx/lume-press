@@ -1,6 +1,8 @@
 ---
 title: Home Page
 description: Build a home page with a hero, features, and home sections in front matter.
+nav:
+  order: 3
 ---
 
 # Home Page
@@ -23,7 +25,7 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /guide/getting-started/
+      link: /introduction/getting-started/
     - theme: alt
       text: View on GitHub
       link: https://github.com/FoundatioFx/lume-press
@@ -53,7 +55,7 @@ features:
       src: /icons/vitepress.svg
     title: Matches VitePress
     details: Same markup and styles as the default theme.
-    link: /guide/vitepress-parity/
+    link: /reference/vitepress-parity/
     linkText: How parity works
   - icon:
       light: /icons/markdown-light.svg
@@ -77,15 +79,15 @@ homeSections:
     text: DouzePress is a <code>douze.yml</code> and a folder of templates.
     links:
       - text: Start a site
-        link: /guide/getting-started/
+        link: /introduction/getting-started/
       - theme: alt
         text: Coming from VitePress
-        link: /guide/coming-from-vitepress/
+        link: /introduction/coming-from-vitepress/
   - title: Built for more than docs
     features:
       - title: Your own layouts
         details: Every template is a file in <code>_includes/</code>.
-        link: /guide/config/#layouts
+        link: /reference/config/#layouts
         linkText: Layouts
 ```
 
