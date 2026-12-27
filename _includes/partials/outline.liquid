@@ -1,5 +1,5 @@
 {%- comment -%} Sets `outline_items`, the headings that the page's `outline` selects as list items, and `has_outline`. {%- endcomment -%}
-{%- assign levels = outline -%}{%- if levels == nil %}{% assign levels = site.outline %}{% endif -%}
+{%- assign levels = outline -%}{%- if levels == nil %}{% assign levels = site.outline | default: 2 %}{% endif -%}
 {%- if levels == 'deep' %}{% assign from = 2 %}{% assign to = 6 -%}
 {%- elsif levels.size == 2 %}{% assign from = levels[0] %}{% assign to = levels[1] -%}
 {%- elsif levels == false %}{% assign from = 7 %}{% assign to = 0 -%}

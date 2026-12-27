@@ -9,15 +9,15 @@ nav:
 
 ## Installation
 
-DouzePress needs [Douze](https://github.com/sebastienros/douze) and nothing else. Douze is a single native executable:
+DouzePress needs [Douze](https://github.com/sebastienros/douze) and nothing else. Douze is a single native executable. DouzePress follows its latest changes, so install the preview:
 
 {% code_group %}
 ```sh title="Linux and macOS"
-$ curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh
+$ curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --preview
 ```
 
 ```powershell title="Windows"
-irm https://raw.githubusercontent.com/sebastienros/douze/main/install.ps1 | iex
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sebastienros/douze/main/install.ps1))) -Preview
 ```
 {% endcode_group %}
 
@@ -49,7 +49,7 @@ The `rm` line removes what's only for developing DouzePress itself.
 │  ├─ redirects.yml
 │  └─ i18n                 UI text
 ├─ _includes                layouts and shortcodes
-├─ _snippets                code shown in the docs
+├─ _snippets                code that the docs import
 ├─ _themes                  the colors of code blocks
 └─ douze.yml                the build
 ```
@@ -93,7 +93,7 @@ This serves the site at `http://localhost:8080` and rebuilds it as you edit. `do
 
 ## Deploying
 
-`_site/` is plain files, so any static host works. For GitHub Pages, copy [Douze's workflow](https://github.com/sebastienros/douze/blob/main/docs/_content/douze/recipes/github-pages.md), with `douze` as the build command and `_site` as the folder to upload. Check out the full history (`fetch-depth: 0`), so that [last updated times](../reference/config.md#lastupdated) come from Git.
+`_site/` is plain files, so any static host works. For GitHub Pages, copy [Douze's workflow](https://github.com/sebastienros/douze/blob/main/docs/_content/douze/recipes/github-pages.md), with `douze` as the build command, `_site` as the folder to upload, and `--preview` when it installs Douze. Check out the full history (`fetch-depth: 0`), so that [last updated times](../reference/config.md#lastupdated) come from Git.
 
 ::: tip Sites under a path
 For a site served from a folder, like `https://org.github.io/my-project/`, set `site.url` in `douze.yml` to that address. Links, search, and redirects follow it.

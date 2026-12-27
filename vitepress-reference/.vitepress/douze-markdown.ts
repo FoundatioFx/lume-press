@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Turns the fence options and shortcodes that the docs use, which are Douze's,
 // into VitePress's Markdown syntax for the same thing, and leaves out tabs and
 // diagrams, which VitePress lacks. It covers what `_content` uses, not all of
 // Douze.
 
-const root = new URL("../../", import.meta.url);
+const root = fileURLToPath(new URL("../../", import.meta.url));
 
 /** A Vite plugin. */
 export function douzeMarkdown() {
@@ -48,16 +49,13 @@ function toVitePress(markdown: string, folder: string): string {
       index = lines.indexOf("::::", index + 1);
       continue;
     }
-    const snippet = /^{% snippet "([^"]+)"(.*) %}$/.exec(line);
+    const snippet = /^<<< @\/([^[]+)(\[.+\])?$/.exec(line);
     if (snippet) {
-      const [, file, options] = snippet;
+      const [, path, title = ""] = snippet;
+      // VitePress's `@/` is `_content`.
+      const block = `<<< ${relative(folder, join(root, path))}${title}`;
       output.push(
-        ...codeBlock(snippetLines(file, /region: "(\w+)"/.exec(options)?.[1]), {
-          marks: "```",
-          language: file.split(".").at(-1)!,
-          meta: /meta: '([^']+)'/.exec(options)?.[1] ?? "",
-          inGroup,
-        }),
+        ...(title && !inGroup ? ["::: code-group", block, ":::"] : [block]),
       );
       continue;
     }
@@ -144,25 +142,4 @@ function codeBlock(
   ];
   // DouzePress shows a block's title as a code group with one tab.
   return title && !inGroup ? ["::: code-group", ...block, ":::"] : block;
-}
-
-function snippetLines(file: string, region?: string): string[] {
-  const lines = read(`_snippets/${file}`).trimEnd().split("\n");
-  if (!region) {
-    return lines;
-  }
-  const start = lines.findIndex((line) => line.includes(`#region ${region}`));
-  const end = lines.findIndex((line) => line.includes("#endregion"));
-  const part = lines.slice(start + 1, end);
-  const indent = part[0].length - part[0].trimStart().length;
-  return part.map((line) => line.slice(indent));
-}
-
-function read(path: string): string {
-  for (const name of [path, `${path}.txt`]) {
-    try {
-      return readFileSync(new URL(name, root), "utf8");
-    } catch {}
-  }
-  throw new Error(`${path} doesn't exist`);
 }

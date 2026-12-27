@@ -168,7 +168,7 @@ This is a dangerous warning.
 
 ### Custom Title
 
-Add text after the type to set the title:
+Add text after the type to set the title. It may contain Markdown:
 
 **Input**
 
@@ -176,12 +176,20 @@ Add text after the type to set the title:
 ::: danger STOP
 Danger zone, do not proceed
 :::
+
+::: tip Run `douze serve`
+It rebuilds the site as you edit.
+:::
 ```
 
 **Output**
 
 ::: danger STOP
 Danger zone, do not proceed
+:::
+
+::: tip Run `douze serve`
+It rebuilds the site as you edit.
 :::
 
 The default titles are in [`douze.yml`](../reference/config.md#containers).
@@ -553,41 +561,59 @@ The title gets an icon for its file type.
 
 ## Code Snippets
 
-The `snippet` shortcode shows a file of `_snippets/`, so examples stay in sync with real code.
+`<<<` imports the code of a file, so that examples stay in sync with code that's built and tested. The page is rebuilt when the file changes.
 
 **Input**
 
 ```md
-{% snippet "greeting.cs" %}
+<<< @/_snippets/greeting.cs
 ```
 
 **Output**
 
-{% snippet "greeting.cs" %}
+<<< @/_snippets/greeting.cs
 
-`region` shows only the part of the file between its `#region` and `#endregion` lines, and `meta` takes the options that a code block has after its language:
+`@/` is the folder with `douze.yml`, or the one in [`site.code`](../reference/config.md#code). Paths without it are relative to the page.
+
+### Regions
+
+`#name` after the path imports only the region of that name. This one is a C# `#region`:
 
 **Input**
 
 ```md
-{% snippet "snippet.js", region: "snippet", meta: '{2} title="snippet.js"' %}
+<<< @/_snippets/OrderTests.cs#create-order
 ```
 
 **Code file**
 
-{% snippet "snippet.js" %}
+<<< @/_snippets/OrderTests.cs
 
 **Output**
 
-{% snippet "snippet.js", region: "snippet", meta: '{2} title="snippet.js"' %}
+<<< @/_snippets/OrderTests.cs#create-order
 
-The language is the file's extension. `lang: "ts"` changes it.
+The markers and the shared indentation are left out. Other languages have the marker in a comment, as editors fold it: `// #region name`, `# region name`, `<!-- #region name -->`, `/* #region name */`, or `-- #region name`. Several regions with the same name are joined.
 
-Douze reads the source code of common languages as text. For a file it doesn't know, add `.txt` to its name: the snippet `config.xyz` can be the file `_snippets/config.xyz.txt`.
+### Options
+
+What a code block has after its language goes in braces, and its title in brackets:
+
+**Input**
+
+```md
+<<< @/_snippets/snippet.js#snippet{2}[snippet.js]
+```
+
+**Output**
+
+<<< @/_snippets/snippet.js#snippet{2}[snippet.js]
+
+The braces take the lines to highlight, the language when it isn't the file's, then any other option: `{2,4-6 ts showLineNumbers}`.
 
 ## Code Groups
 
-The `code_group` shortcode puts code blocks in tabs, named after their titles. Snippets work inside code groups too.
+The `code_group` shortcode puts code blocks in tabs, named after their titles, or their languages. Snippets work inside code groups too.
 
 **Input**
 
@@ -601,7 +627,7 @@ $ npm install
 $ pnpm install
 ```
 
-{% snippet "greeting.cs", meta: 'title="Greeting.cs"' %}
+<<< @/_snippets/greeting.cs[Greeting.cs]
 {% endcode_group %}
 ````
 
@@ -616,7 +642,7 @@ $ npm install
 $ pnpm install
 ```
 
-{% snippet "greeting.cs", meta: 'title="Greeting.cs"' %}
+<<< @/_snippets/greeting.cs[Greeting.cs]
 {% endcode_group %}
 
 ## Tabs {% badge "Douze" %} {#tabs}

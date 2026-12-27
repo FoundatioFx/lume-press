@@ -5,7 +5,7 @@
 {%- include 'partials/page-title' -%}
 {%- include 'partials/outline' -%}
 <!doctype html>
-<html lang="{{ lang | default: site.lang }}" dir="{{ dir | default: 'ltr' }}">
+<html lang="{{ lang | default: site.lang | default: 'en-US' }}" dir="{{ dir | default: 'ltr' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,7 +17,9 @@
   {%- if site.icon %}
   <link rel="icon" href="{{ site.icon }}">
   {%- endif %}
+  {%- if site.themeColor %}
   <meta name="theme-color" content="{{ site.themeColor }}">
+  {%- endif %}
   <meta name="generator" content="Douze">
   {%- if sitemap == false %}
   <meta name="robots" content="noindex">

@@ -13,7 +13,7 @@ nav:
 
 ```yaml title="_data/topnav.yml"
 - label: Guide
-  link: /introduction/getting-started/
+  link: /introduction/what-is-douzepress/
   sections: [Introduction, Writing]
 - label: Reference
   link: /reference/config/

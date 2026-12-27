@@ -14,10 +14,12 @@ and double as a showcase of every feature.
 
 ## Usage
 
-[Install Douze](https://github.com/sebastienros/douze#install), then copy this
-repository and make it yours:
+DouzePress follows Douze's `main` branch, so install a
+[preview of Douze](https://github.com/sebastienros/douze#installation), then copy
+this repository and make it yours:
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --preview
 git clone --depth 1 https://github.com/FoundatioFx/lume-press my-docs
 cd my-docs
 douze serve
@@ -28,7 +30,7 @@ douze serve
 | `_content`  | Pages, in the folders of the sidebar, and other files to publish      |
 | `_data`     | Site settings, nav bar, social links, redirects, and UI text          |
 | `_includes` | Layouts, partials, and shortcodes                                     |
-| `_snippets` | Code that pages import with the `snippet` shortcode                   |
+| `_snippets` | Code that the docs import                                             |
 | `_themes`   | Colors for code blocks                                                |
 | `douze.yml` | The build, with switches for search, LLM files, and `.html` redirects |
 

@@ -131,13 +131,22 @@ steps:
 
 `math: true` in the `markdown` section of `douze.yml` renders LaTeX formulas, `$x^2$` in a line and `$$` around a block. They become MathML in the build, with no script on the page.
 
+### Code
+
+`site.code` in `douze.yml` is the folder that `@/` stands for in [code snippets](../writing/markdown.md#code-snippets), and no snippet can come from outside it. It's the folder of `douze.yml` by default. When the site is the `docs` folder of a repository, make it the repository, to show the code you build and test:
+
+```yaml title="docs/douze.yml"
+site:
+  code: ..
+```
+
 ### Containers
 
 `markdown.aside` in `douze.yml` lists the kinds of [containers](../writing/markdown.md#custom-containers) and their titles. To add a kind, add it there and give it a color with a `.custom-block--name` rule in your CSS.
 
 ### Shortcodes
 
-A shortcode is a Liquid file in `_includes/shortcodes/` that becomes a tag for pages. `badge`, `details`, `code_group`, and `snippet` come with the theme, and you can edit them or add your own:
+A shortcode is a Liquid file in `_includes/shortcodes/` that becomes a tag for pages. `badge`, `details`, and `code_group` come with the theme, and you can edit them or add your own:
 
 ```liquid title="_includes/shortcodes/kbd.liquid"
 ---

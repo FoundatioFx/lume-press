@@ -15,9 +15,6 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-env:
-  DOUZE_VERSION: 0.6.1
-
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -27,9 +24,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Douze
+      - name: Install Douze # the latest preview: DouzePress follows its main branch
         run: |
-          curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --version "$DOUZE_VERSION" --no-modify-path
+          curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --preview --no-modify-path
           echo "$HOME/.douze/bin" >> "$GITHUB_PATH"
 
       - name: Build

@@ -50,11 +50,11 @@ The page's meta description. Defaults to the site description. `llms.txt` shows 
 
 HTML for the page's `<head>`, after the site's [`head`](../reference/config.md#head). VitePress takes a list of tags here instead.
 
-## lang, image {% badge "DouzePress" %} {#lang-image}
+## lang, dir, image {% badge "DouzePress" %} {#lang-image}
 
 - Type: `string`
 
-`lang` is the page's language, when it isn't the site's [`lang`](../reference/config.md#lang). `image` is the picture that social networks show with a link to the page, and defaults to the site's `icon`.
+`dir` is `rtl` for a page that reads from right to left. `lang` is the page's language, when it isn't the site's [`lang`](../reference/config.md#lang). `image` is the picture that social networks show with a link to the page, and defaults to the site's `icon`.
 
 ## layout
 

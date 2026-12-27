@@ -7,6 +7,7 @@
 
 site:
   url: https://theme.foundatio.dev
+  # code: .. # where `<<< @/file` imports code from, when it is not in this folder
   locales: # UI text, read with the `t` filter from _data/i18n/<locale>.yml
     default: en
     strings: i18n
@@ -22,7 +23,7 @@ vars:
 markdown:
   mermaid: true # diagrams are drawn by the build
   extensions:
-    [strikethrough, pipetables, footnotes, tasklists, definitionlists, attributes, autolinks, emojis, alerts, customcontainers, cjk-friendly-emphasis]
+    [strikethrough, pipetables, footnotes, tasklists, definitionlists, attributes, autolinks, emojis, alerts, customcontainers, snippets, cjk-friendly-emphasis]
   aside: # VitePress's custom containers
     tag: div
     class: custom-block
@@ -42,13 +43,6 @@ steps:
     with:
       scope: folder
       root: _content
-  snippets: # files for the `snippet` shortcode, as `snippets.all`
-    inputs: "_snippets/**"
-    uses: collect
-    match: "**"
-    with:
-      name: snippets
-      content: true
   pages:
     inputs: ["_content/**", "!_content/**/*.{yml,yaml}", "!_content/**/llms*.txt.liquid"]
     needs: [site-data, folder-data]
@@ -79,7 +73,7 @@ steps:
       skip: "layout != 'doc'"
 
   render:
-    needs: [mirror, collections, snippets]
+    needs: [mirror, collections]
     uses: liquid
     match: ["**/*.{html,md,txt,xml}", "!**/llms*.txt"]
 

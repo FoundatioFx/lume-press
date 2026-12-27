@@ -46,6 +46,8 @@ args: [keys]
 
 A page can also list its old URLs itself, in [`aliases`](../writing/frontmatter.md#aliases) front matter. `/redirects.json` has the whole list, for hosts that can send real redirects.
 
+A path can be a pattern too, such as `/blog/:slug: /posts/:slug`. A static page can't match one, so patterns are only in `/redirects.json`.
+
 The `.html` URL of every page redirects to its clean one too, so `/reference/outputs.html` still works.
 
 ## Sitemap
@@ -58,4 +60,4 @@ The `.html` URL of every page redirects to its clean one too, so `/reference/out
 
 ## Checks
 
-A build fails when an internal link, image, or `#anchor` points nowhere, when Markdown has a mistake such as a skipped heading level, an image without a text, or a table row with a missing cell, and when a YAML, JSON, XML, or Liquid sample in a code block doesn't parse. Add `nocheck` after the language of a sample that's wrong on purpose. To check external links as well, set `external: true` on the `check-links` step in `douze.yml`: broken ones are reported as warnings.
+A build fails when an internal link, image, or `#anchor` points nowhere, when Markdown has a mistake such as a skipped heading level, an image without a text, or a table row with a missing cell, when a [code snippet](../writing/markdown.md#code-snippets) or its region doesn't exist, and when a code block in YAML, JSON, XML, CSS, TOML, INI, shell, PowerShell, or Liquid doesn't parse. Add `nocheck` after the language of a sample that's wrong on purpose. To check external links as well, set `external: true` on the `check-links` step in `douze.yml`: broken ones are reported as warnings.

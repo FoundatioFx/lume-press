@@ -157,7 +157,7 @@ one
 \`\`\`sh title="Two"
 two
 \`\`\`
-{% snippet "snippet.js", region: "snippet", meta: 'title="Three"' %}
+<<< @/_snippets/snippet.js#snippet[Three]
 {% endcode_group %}
 `,
       ),
@@ -448,16 +448,16 @@ describe("mistakes fail the build", () => {
   test.each([
     ["a missing page", "[x](/nowhere/)", "broken link '/nowhere/'"],
     ["a missing anchor", "[x](#nowhere)", "missing anchor '#nowhere'"],
-    ["a missing snippet", '{% snippet "no.js" %}', "no file _snippets/no.js"],
+    ["a missing snippet", "<<< @/no.js", "'@/no.js' does not exist"],
     [
       "a missing region",
-      '{% snippet "snippet.js", region: "no" %}',
-      "no region 'no' in snippet.js",
+      "<<< @/_snippets/snippet.js#no",
+      "'@/_snippets/snippet.js' has no region 'no'",
     ],
     [
-      "a snippet that isn't text",
-      '{% snippet "binary.xyz" %}',
-      "add .txt to the name of _snippets/binary.xyz",
+      "a snippet from outside",
+      "<<< ../../code.js",
+      "outside the folder of 'site.code'",
     ],
     ["a mistake in Markdown", "##Title", "heading-space"],
     ["a sample that doesn't parse", "```json\n{\n```", "check-code"],
@@ -465,7 +465,6 @@ describe("mistakes fail the build", () => {
     const site = await build({
       "_content/a.md": page("", body),
       "_data/sidebar.yml": "[/a/]",
-      "_snippets/binary.xyz": "class A;",
     });
     expect(site.ok).toBe(false);
     expect(site.log).toContain(message);

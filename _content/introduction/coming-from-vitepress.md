@@ -43,7 +43,7 @@ These keys work the same way: `layout` (`doc`, `page`, or `home`), `title`, `tit
 
 ## Markdown
 
-Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, and `{#custom-anchors}` are written the same way. The rest uses Douze's fence options and shortcodes:
+Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, `{#custom-anchors}`, and code snippets (`<<< @/file.js#region{2}[Title]`) are written the same way. The rest uses Douze's fence options and shortcodes:
 
 | VitePress                                  | DouzePress                                                      |
 | ------------------------------------------ | --------------------------------------------------------------- |
@@ -55,10 +55,12 @@ Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, and `{#custom-a
 | `// [!code error]`, `// [!code warning]`   | `error={4}`, `warning={5}`                                      |
 | `::: details Title`                        | `{% raw %}{% details "Title" %}{% endraw %}`                    |
 | `::: code-group`                           | `{% raw %}{% code_group %}{% endraw %}`                         |
-| `<<< @/snippets/file.js#region`            | `{% raw %}{% snippet "file.js", region: "region" %}{% endraw %}` |
+| `<<< @/file.js{js:line-numbers}`           | `<<< @/file.js{js showLineNumbers}`                              |
 | `<!--@include: ./part.md-->`               | `{% raw %}{% include_markdown "./part.md" %}{% endraw %}`       |
 | `<Badge type="tip" text="new" />`          | `{% raw %}{% badge "new", type: "tip" %}{% endraw %}`           |
 | `[link](./page)`                           | `[link](page.md)`                                               |
+
+In a snippet, `@/` is the folder with `douze.yml`, not the folder of the pages. [`site.code`](../reference/config.md#code) changes it.
 
 [Markdown Extensions](../writing/markdown.md) demonstrates each one. Pages are Liquid templates, so text with `{% raw %}{{{% endraw %}` or `{% raw %}{%{% endraw %}` outside of code blocks needs a `raw` tag, or `liquid: false` in the page's front matter.
 
@@ -68,13 +70,13 @@ Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, and `{#custom-a
 - Custom themes and layout slots. Edit the [layouts](../reference/config.md#layouts) instead.
 - The language menu, Algolia search, and the team page components.
 - `aside: left`, `outline` labels per page, and the `appearance` options.
-- Inline footnotes, Markdown in a container's title, and part of an include by heading or line range.
+- Inline footnotes, and part of an include by heading or line range.
 
 ## Extras
 
 DouzePress also does things the VitePress default theme doesn't:
 
 - **Home sections**: extra blocks with text, buttons, and cards on the home page. See [Home Page](../writing/home-page.md#home-sections).
-- **Code samples that are checked**: YAML, JSON, XML, and Liquid samples that don't parse fail the build. So do mistakes in Markdown.
+- **Code samples that are checked**: YAML, JSON, XML, CSS, TOML, shell, and Liquid samples that don't parse fail the build. So do mistakes in Markdown.
 - **Mermaid** diagrams and **tabs** with any content. See [Markdown Extensions](../writing/markdown.md#tabs).
 - **LLM files and Markdown mirrors**, redirects, and a sitemap. See [Generated Outputs](../reference/outputs.md).
