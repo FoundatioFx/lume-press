@@ -24,9 +24,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Douze # the latest preview: DouzePress follows its main branch
+      - name: Install Douze
         run: |
-          curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --preview --no-modify-path
+          curl -fsSL https://github.com/sebastienros/douze/releases/latest/download/install.sh | sh -s -- --no-modify-path
           echo "$HOME/.douze/bin" >> "$GITHUB_PATH"
 
       - name: Build

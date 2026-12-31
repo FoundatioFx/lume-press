@@ -24,7 +24,7 @@ Try them on this site: [llms.txt](/llms.txt), [llms-full.txt](/llms-full.txt).
 
 ## Markdown mirrors
 
-Each page with the `doc` layout is also published as Markdown next to its HTML, with snippets and includes already expanded. This page's mirror is [`/reference/outputs.md`](/reference/outputs.md).
+Each page with the `doc` layout is also published as Markdown next to its HTML, with snippets and includes already expanded, and links that lead to the other mirrors. This page's mirror is [`/reference/outputs.md`](/reference/outputs.md).
 
 A shortcode of your own can write Markdown for the mirror by checking `mirror`, as the theme's shortcodes do:
 

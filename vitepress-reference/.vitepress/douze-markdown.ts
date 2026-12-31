@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Turns the fence options and shortcodes that the docs use, which are Douze's,
@@ -52,6 +52,18 @@ function toVitePress(markdown: string, folder: string): string {
     const snippet = /^<<< @\/([^[]+)(\[.+\])?$/.exec(line);
     if (snippet) {
       const [, path, title = ""] = snippet;
+      const code = joinedCode(path);
+      if (code) {
+        output.push(
+          ...codeBlock(code, {
+            marks: "```",
+            language: extname(path.split(/[#+]/)[0]).slice(1),
+            meta: title && `title="${title.slice(1, -1)}"`,
+            inGroup,
+          }),
+        );
+        continue;
+      }
       // VitePress's `@/` is `_content`.
       const block = `<<< ${relative(folder, join(root, path))}${title}`;
       output.push(
@@ -69,8 +81,9 @@ function toVitePress(markdown: string, folder: string): string {
       );
       continue;
     }
-    if (/^{% (end)?code_group %}$/.test(line)) {
-      inGroup = !line.includes("end");
+    if (line.startsWith("::: code-group") || (inGroup && line === ":::")) {
+      inGroup = !inGroup;
+      // VitePress's groups have no name.
       output.push(inGroup ? "::: code-group\n" : "\n:::");
       continue;
     }
@@ -96,6 +109,29 @@ function toVitePress(markdown: string, folder: string): string {
     );
   }
   return output.join("\n");
+}
+
+/**
+ * The code of an import that VitePress lacks: `begin-snippet` comments, and
+ * regions or files joined with `+`.
+ */
+function joinedCode(path: string): string[] | undefined {
+  let file = "";
+  let joined = path.includes("+");
+  const parts = `@/${path}`.split("+").map((part) => {
+    const [name, region] = part.startsWith("@/")
+      ? part.slice(2).split("#")
+      : [file, part];
+    file = name;
+    const source = readFileSync(join(root, file), "utf8").trimEnd();
+    if (!region) return source;
+    const snippet = new RegExp(
+      `// begin-snippet: ${region}\\n([\\s\\S]*?)\\n// end-snippet`,
+    ).exec(source);
+    joined ||= snippet !== null;
+    return snippet?.[1] ?? "";
+  });
+  return joined ? parts.join("\n\n").split("\n") : undefined;
 }
 
 /** As entities, so that neither this plugin nor VitePress finds markup in it. */

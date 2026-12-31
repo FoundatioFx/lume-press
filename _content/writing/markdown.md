@@ -595,6 +595,48 @@ The title gets an icon for its file type.
 
 The markers and the shared indentation are left out. Other languages have the marker in a comment, as editors fold it: `// #region name`, `# region name`, `<!-- #region name -->`, `/* #region name */`, or `-- #region name`. Several regions with the same name are joined.
 
+If you'd rather not have regions in the code, `begin-snippet` and `end-snippet` comments do the same in any language, as in MarkdownSnippets:
+
+**Input**
+
+```md
+<<< @/_snippets/Program.cs#greet
+```
+
+**Code file**
+
+<<< @/_snippets/Program.cs
+
+**Output**
+
+<<< @/_snippets/Program.cs#greet
+
+### Several Regions and Files {% badge "Douze" %} {#several-regions}
+
+`+` joins regions into one block, with a blank line between them. Use it for the `using` lines a sample needs:
+
+**Input**
+
+```md
+<<< @/_snippets/Program.cs#imports+greet
+```
+
+**Output**
+
+<<< @/_snippets/Program.cs#imports+greet
+
+A path after the `+` adds code from another file, a region of it or all of it:
+
+**Input**
+
+```md
+<<< @/_snippets/Program.cs#greet+@/_snippets/greeting.cs[Program.cs]
+```
+
+**Output**
+
+<<< @/_snippets/Program.cs#greet+@/_snippets/greeting.cs[Program.cs]
+
 ### Options
 
 What a code block has after its language goes in braces, and its title in brackets:
@@ -613,12 +655,12 @@ The braces take the lines to highlight, the language when it isn't the file's, t
 
 ## Code Groups
 
-The `code_group` shortcode puts code blocks in tabs, named after their titles, or their languages. Snippets work inside code groups too.
+`::: code-group` puts code blocks in tabs, named after their titles, or their languages. Snippets work inside code groups too.
 
 **Input**
 
 ````md
-{% code_group %}
+::: code-group
 ```sh title="npm"
 $ npm install
 ```
@@ -628,12 +670,12 @@ $ pnpm install
 ```
 
 <<< @/_snippets/greeting.cs[Greeting.cs]
-{% endcode_group %}
+:::
 ````
 
 **Output**
 
-{% code_group %}
+::: code-group
 ```sh title="npm"
 $ npm install
 ```
@@ -643,7 +685,9 @@ $ pnpm install
 ```
 
 <<< @/_snippets/greeting.cs[Greeting.cs]
-{% endcode_group %}
+:::
+
+Choosing a tab selects the same one in the other code groups, on every page. To keep groups apart, name them, like `::: code-group[Package manager]`. Only groups of the same name change together, [tabs](#tabs) too.
 
 ## Tabs {% badge "Douze" %} {#tabs}
 

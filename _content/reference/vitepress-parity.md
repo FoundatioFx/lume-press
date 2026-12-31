@@ -22,7 +22,7 @@ The same script copies VitePress's Inter fonts and writes the code themes in `_t
 
 ## The reference site
 
-`vitepress-reference/` is a VitePress site that builds these same docs: its `srcDir` is `_content`, and its config mirrors `_data/` and the sidebar. A small plugin there turns Douze's fence options and shortcodes into VitePress's syntax, and a custom theme adds the home sections that VitePress lacks. Tabs and Mermaid diagrams, which only Douze has, are left out of the comparison.
+`vitepress-reference/` is a VitePress site that builds these same docs: its `srcDir` is `_content`, and its config mirrors `_data/` and the sidebar. A small plugin there turns Douze's fence options and shortcodes into VitePress's syntax, and a custom theme adds the home sections that VitePress lacks. Tabs and Mermaid diagrams, which only Douze has, are left out of the comparison. Snippets that VitePress can't import become plain code blocks.
 
 ## Comparing the two
 
@@ -37,6 +37,7 @@ $ vp run compare:vitepress
 - `[[toc]]` leaves out the badges of headings, as the outline does. VitePress shows them there.
 - Indented code can differ by a fraction of a pixel, since Douze and Shiki split the spaces differently.
 - Douze colors HTML comments in Markdown samples as comments. Shiki doesn't.
+- On pages with a code group, the browser can smooth text slightly differently, since Douze's tabs aren't VitePress's hidden radio buttons.
 
 ## Upgrading VitePress
 

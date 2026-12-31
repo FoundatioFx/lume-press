@@ -61,14 +61,16 @@ steps:
     needs: permalink
     uses: collect
 
-  # /folder/page.md next to /folder/page/, taken before Liquid so that shortcodes can write Markdown for it.
+  # /folder/page.md next to /folder/page/, taken before Liquid so that shortcodes can write Markdown for it. Links to
+  # pages lead to their mirrors, or to the HTML of pages without one, as full URLs: llms-full.txt has them too.
   mirror:
-    needs: permalink
+    needs: [permalink, collections]
     uses: fork
     match: ["**/*.md", "!index.md"]
     enabled: vars.llms
     with:
       permalink: "{{ url | replace: '/index.html', '.md' }}"
+      links: "{% if link != '/' and collections.urls[link].data.layout == 'doc' %}{{ link | append: '.md' | replace: '/.md', '.md' }}{% else %}{{ link }}{% endif %}"
       data: { mirror: true, markdown: false }
       skip: "layout != 'doc'"
 

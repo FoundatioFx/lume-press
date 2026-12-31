@@ -38,6 +38,21 @@ describe("the docs", () => {
     expect(site.read("llms-full.txt")).toContain(markdown.trim());
   });
 
+  test("have mirrors whose links lead to the other mirrors", () => {
+    const links = [
+      ...site
+        .read("llms-full.txt")!
+        .replace(/^(`{3,})[\s\S]*?^\1$/gm, "")
+        .matchAll(/(?<!`)\[[^\]]+\]\(([^)]+)\)/g),
+    ].map(([, link]) => link);
+    expect(links).toContain(
+      "https://theme.foundatio.dev/reference/navigation.md#sidebar",
+    );
+    for (const link of links.filter((link) => !/^(https?:|#)/.test(link))) {
+      expect(site.read(link.slice(1)), link).toBeDefined();
+    }
+  });
+
   test("are listed in llms.txt in the order of the sidebar", () => {
     const links = [
       ...site
@@ -150,7 +165,7 @@ d
 {}
 \`\`\`
 
-{% code_group %}
+::: code-group
 \`\`\`sh
 one
 \`\`\`
@@ -158,7 +173,7 @@ one
 two
 \`\`\`
 <<< @/_snippets/snippet.js#snippet[Three]
-{% endcode_group %}
+:::
 `,
       ),
     });
@@ -266,16 +281,15 @@ two
   });
 
   test("titles are tabs, alone and in code groups", () => {
-    const tabs = html("code")
-      .split('<div class="tabs">')
-      .slice(1)
-      .map((group) =>
-        [...group.matchAll(/<label data-title="(.*?)"/g)].map(
-          ([, name]) => name,
-        ),
-      );
-    expect(tabs).toEqual([["package.json"], ["sh", "Two", "Three"]]);
-    expect(html("code").match(/class="language-\w+ active"/g)).toHaveLength(2);
+    const labels = (pattern: RegExp) =>
+      [...html("code").matchAll(pattern)].map(([, name]) => name);
+    expect(labels(/<label data-title="(.*?)"/g)).toEqual(["package.json"]);
+    expect(labels(/<div class="douze-tabs__label">(.*?)</g)).toEqual([
+      "sh",
+      "Two",
+      "Three",
+    ]);
+    expect(html("code").match(/class="language-\w+ active"/g)).toHaveLength(1);
   });
 
   test("the sitemap and search leave pages out", () => {
@@ -299,6 +313,29 @@ two
     expect(site.read("a.html")).toContain('url=/a/"');
     expect(site.read("before/index.html")).toContain('url=../a/"');
   });
+});
+
+test("the links of mirrors lead to HTML when a page has no mirror", async () => {
+  const site = await build({
+    "_content/index.md": page("layout: home\nhero: { name: Hi }"),
+    "_content/a.md": page(
+      "",
+      "[b](b.md#two) [c](more/c.md) [folder](more/index.md) [home](index.md) `[b](b.md)`",
+    ),
+    "_content/b.md": page("", "## Two"),
+    "_content/more/more.yml": "layout: page",
+    "_content/more/c.md": page("", "C"),
+    "_content/more/index.md": page("layout: doc", "More"),
+    "_data/sidebar.yml": "[/a/, /b/, /more/]",
+  });
+  expect(site.ok, site.log).toBe(true);
+  const url = "https://theme.foundatio.dev";
+  expect(site.read("a.md")!.trim()).toBe(
+    `[b](${url}/b.md#two) [c](${url}/more/c/) [folder](${url}/more.md) [home](${url}/) \`[b](b.md)\``,
+  );
+  expect(site.read("b.md")).toBeDefined();
+  expect(site.read("more.md")).toBeDefined();
+  expect(site.read("more/c.md")).toBeUndefined();
 });
 
 describe("the sidebar of the folders", () => {

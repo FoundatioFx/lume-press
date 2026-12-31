@@ -1,6 +1,13 @@
-/** Code block copy buttons and code group tabs, ported from VitePress. */
+/** Code block copy buttons, ported from VitePress, and the file icons of code groups. */
 const shellLanguages = ["shellscript", "shell", "bash", "sh", "zsh"];
 const copyTimeouts = new WeakMap();
+
+// The styles pick the icon of a tab by its `data-title`, which Douze's tabs don't have.
+for (const tab of document.querySelectorAll(
+  ".douze-tabs--code > .douze-tabs__list > .douze-tabs__tab",
+)) {
+  tab.dataset.title = tab.textContent;
+}
 
 window.addEventListener("click", (event) => {
   const target = event.target;
@@ -10,8 +17,6 @@ window.addEventListener("click", (event) => {
 
   if (target.matches('div[class*="language-"] > button.copy')) {
     void copyCode(target);
-  } else if (target.matches(".vp-code-group input")) {
-    activateCodeGroupTab(target);
   }
 });
 
@@ -69,27 +74,4 @@ async function copyToClipboard(text) {
     }
     focused?.focus();
   }
-}
-
-function activateCodeGroupTab(input) {
-  const group = input.parentElement?.parentElement;
-  const blocks = group?.querySelector(".blocks");
-  if (!group || !blocks) {
-    return;
-  }
-
-  const index = [...group.querySelectorAll("input")].indexOf(input);
-  const current = [...blocks.children].find((child) =>
-    child.classList.contains("active"),
-  );
-  const next = blocks.children[index];
-  if (!current || !next || current === next) {
-    return;
-  }
-
-  current.classList.remove("active");
-  next.classList.add("active");
-  group
-    .querySelector(`label[for="${input.id}"]`)
-    ?.scrollIntoView({ block: "nearest" });
 }

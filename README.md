@@ -14,12 +14,11 @@ and double as a showcase of every feature.
 
 ## Usage
 
-DouzePress follows Douze's `main` branch, so install a
-[preview of Douze](https://github.com/sebastienros/douze#installation), then copy
-this repository and make it yours:
+DouzePress needs [Douze](https://github.com/sebastienros/douze#installation) 0.8
+or later. Install it, then copy this repository and make it yours:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --preview
+curl -fsSL https://github.com/sebastienros/douze/releases/latest/download/install.sh | sh
 git clone --depth 1 https://github.com/FoundatioFx/lume-press my-docs
 cd my-docs
 douze serve

@@ -43,7 +43,7 @@ These keys work the same way: `layout` (`doc`, `page`, or `home`), `title`, `tit
 
 ## Markdown
 
-Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, `{#custom-anchors}`, and code snippets (`<<< @/file.js#region{2}[Title]`) are written the same way. The rest uses Douze's fence options and shortcodes:
+Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, `{#custom-anchors}`, code groups (`::: code-group`), and code snippets (`<<< @/file.js#region{2}[Title]`) are written the same way. The rest uses Douze's fence options and shortcodes:
 
 | VitePress                                  | DouzePress                                                      |
 | ------------------------------------------ | --------------------------------------------------------------- |
@@ -54,7 +54,6 @@ Containers (`::: tip`), GitHub alerts, tables, emoji, `[[toc]]`, `{#custom-ancho
 | `// [!code focus]`                         | `focus={4}`                                                     |
 | `// [!code error]`, `// [!code warning]`   | `error={4}`, `warning={5}`                                      |
 | `::: details Title`                        | `{% raw %}{% details "Title" %}{% endraw %}`                    |
-| `::: code-group`                           | `{% raw %}{% code_group %}{% endraw %}`                         |
 | `<<< @/file.js{js:line-numbers}`           | `<<< @/file.js{js showLineNumbers}`                              |
 | `<!--@include: ./part.md-->`               | `{% raw %}{% include_markdown "./part.md" %}{% endraw %}`       |
 | `<Badge type="tip" text="new" />`          | `{% raw %}{% badge "new", type: "tip" %}{% endraw %}`           |
@@ -78,5 +77,6 @@ DouzePress also does things the VitePress default theme doesn't:
 
 - **Home sections**: extra blocks with text, buttons, and cards on the home page. See [Home Page](../writing/home-page.md#home-sections).
 - **Code samples that are checked**: YAML, JSON, XML, CSS, TOML, shell, and Liquid samples that don't parse fail the build. So do mistakes in Markdown.
+- **Code snippets** made of several regions and files. See [Markdown Extensions](../writing/markdown.md#several-regions).
 - **Mermaid** diagrams and **tabs** with any content. See [Markdown Extensions](../writing/markdown.md#tabs).
 - **LLM files and Markdown mirrors**, redirects, and a sitemap. See [Generated Outputs](../reference/outputs.md).

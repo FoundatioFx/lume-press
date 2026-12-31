@@ -9,17 +9,17 @@ nav:
 
 ## Installation
 
-DouzePress needs [Douze](https://github.com/sebastienros/douze) and nothing else. Douze is a single native executable. DouzePress follows its latest changes, so install the preview:
+DouzePress needs [Douze](https://github.com/sebastienros/douze) 0.8 or later, and nothing else. Douze is a single native executable:
 
-{% code_group %}
+::: code-group[Operating system]
 ```sh title="Linux and macOS"
-$ curl -fsSL https://raw.githubusercontent.com/sebastienros/douze/main/install.sh | sh -s -- --preview
+$ curl -fsSL https://github.com/sebastienros/douze/releases/latest/download/install.sh | sh
 ```
 
 ```powershell title="Windows"
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sebastienros/douze/main/install.ps1))) -Preview
+irm https://github.com/sebastienros/douze/releases/latest/download/install.ps1 | iex
 ```
-{% endcode_group %}
+:::
 
 Then copy DouzePress. It's a template for a site, so what you copy is the whole theme:
 
@@ -93,7 +93,7 @@ This serves the site at `http://localhost:8080` and rebuilds it as you edit. `do
 
 ## Deploying
 
-`_site/` is plain files, so any static host works. For GitHub Pages, copy [Douze's workflow](https://github.com/sebastienros/douze/blob/main/docs/_content/douze/recipes/github-pages.md), with `douze` as the build command, `_site` as the folder to upload, and `--preview` when it installs Douze. Check out the full history (`fetch-depth: 0`), so that [last updated times](../reference/config.md#lastupdated) come from Git.
+`_site/` is plain files, so any static host works. For GitHub Pages, copy [Douze's workflow](https://github.com/sebastienros/douze/blob/main/docs/_content/douze/recipes/github-pages.md), with `douze` as the build command and `_site` as the folder to upload. Check out the full history (`fetch-depth: 0`), so that [last updated times](../reference/config.md#lastupdated) come from Git.
 
 ::: tip Sites under a path
 For a site served from a folder, like `https://org.github.io/my-project/`, set `site.url` in `douze.yml` to that address. Links, search, and redirects follow it.

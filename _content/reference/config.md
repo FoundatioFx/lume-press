@@ -146,7 +146,7 @@ site:
 
 ### Shortcodes
 
-A shortcode is a Liquid file in `_includes/shortcodes/` that becomes a tag for pages. `badge`, `details`, and `code_group` come with the theme, and you can edit them or add your own:
+A shortcode is a Liquid file in `_includes/shortcodes/` that becomes a tag for pages. `badge` and `details` come with the theme, and you can edit them or add your own:
 
 ```liquid title="_includes/shortcodes/kbd.liquid"
 ---

@@ -183,7 +183,8 @@ async function comparePage(
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({
-    content: "figure.diagram, .douze-tabs { display: none !important }",
+    content:
+      "figure.diagram, .douze-tabs:not(.douze-tabs--code) { display: none !important }",
   });
   await page.waitForTimeout(300);
 }
