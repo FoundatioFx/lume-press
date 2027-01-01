@@ -1,0 +1,36 @@
+<!doctype html>
+{%- comment -%} The picture of a page for social networks, 1200 by 630, with `social-images: true` in douze.yml. {%- endcomment -%}
+<html>
+<head>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("/assets/fonts/inter-roman-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1200px;
+      height: 630px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 72px;
+      border-bottom: 16px solid {{ site.themeColor | default: '#3451b2' }};
+      background: #1b1b1f;
+      color: #ffffff;
+      font-family: "Inter", sans-serif;
+    }
+    .site { font-size: 32px; font-weight: 600; color: #98989f; }
+    h1 { font-size: 72px; font-weight: 700; line-height: 1.15; }
+    .description { margin-top: 24px; font-size: 32px; line-height: 1.4; color: #dfdfd6; }
+  </style>
+</head>
+<body>
+  <p class="site">{{ site.title }}</p>
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="description">{{ description | default: site.description }}</p>
+  </div>
+</body>
+</html>

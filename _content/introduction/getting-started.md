@@ -24,13 +24,15 @@ irm https://github.com/sebastienros/douze/releases/latest/download/install.ps1 |
 Then copy DouzePress. It's a template for a site, so what you copy is the whole theme:
 
 ```sh
-$ git clone --depth 1 https://github.com/FoundatioFx/lume-press my-docs
+$ git clone --depth 1 --branch feat/convert-douze-ssg https://github.com/FoundatioFx/lume-press my-docs
 $ cd my-docs
-$ rm -rf .git .github scripts tests vitepress-reference *.json *.yaml vite.config.ts _content/CNAME
+$ rm -rf .git .github/workflows/ci.yml LICENSE README.md scripts tests vitepress-reference *.json *.yaml vite.config.ts _content/CNAME
 $ git init
 ```
 
-The `rm` line removes what's only for developing DouzePress itself.
+The `rm` line removes what's only for developing DouzePress itself. It works in PowerShell with `Remove-Item -Recurse -Force` and commas between the names.
+
+To add docs to a repository that has code already, see [Docs in a Code Repository](../guides/repository-docs.md).
 
 ## File structure
 
@@ -51,17 +53,18 @@ The `rm` line removes what's only for developing DouzePress itself.
 ├─ _includes                layouts and shortcodes
 ├─ _snippets                code that the docs import
 ├─ _themes                  the colors of code blocks
+├─ .github                  the workflow that deploys the site
 └─ douze.yml                the build
 ```
 
-Then make it yours:
+## Make it yours
 
 1. Set your title, description, logo, footer, and edit link in `_data/site.yml`.
 2. Set your site's address, `site.url`, in `douze.yml`.
 3. Replace the links in `_data/topnav.yml` and `social.yml`, and empty `redirects.yml`.
-4. Replace `_content/index.md` and the folders `introduction`, `writing`, and `reference` with your own pages. Keep them for a while if you'd like examples to copy from.
+4. Replace `_content/index.md` and the folders `introduction`, `writing`, `guides`, and `reference` with your own pages, and delete `_snippets`. Keep them for a while if you'd like examples to copy from.
 
-[Site Config](../reference/config.md) describes every setting.
+[Site Config](../reference/config.md) describes every setting, and [Customize the Theme](../guides/customize.md) changes the colors and fonts.
 
 ## Writing pages
 
@@ -76,7 +79,7 @@ nav:
 
 # Configuration
 
-Pages support every [Markdown extension](../writing/markdown.md).
+Set it up in **three** steps.
 ```
 
 Files become folders with clean URLs, so this page is `/guide/configuration/`. The sidebar follows the folders too: the page is in the Guide group, and `nav.order` places it there. Nothing else needs to list it.
@@ -89,18 +92,15 @@ Files become folders with clean URLs, so this page is `/guide/configuration/`. T
 $ douze serve
 ```
 
-This serves the site at `http://localhost:8080` and rebuilds it as you edit. `douze` alone writes the site to `_site/`. Both check links, anchors, and code samples as they build.
+This serves the site at `http://localhost:8080` and rebuilds it as you edit. `douze` alone writes the site to `_site/`. Both check links, anchors, and code samples as they build. [Commands](../reference/commands.md) has the options, and the errors you may see.
 
 ## Deploying
 
-`_site/` is plain files, so any static host works. For GitHub Pages, copy [Douze's workflow](https://github.com/sebastienros/douze/blob/main/docs/_content/douze/recipes/github-pages.md), with `douze` as the build command and `_site` as the folder to upload. Check out the full history (`fetch-depth: 0`), so that [last updated times](../reference/config.md#lastupdated) come from Git.
-
-::: tip Sites under a path
-For a site served from a folder, like `https://org.github.io/my-project/`, set `site.url` in `douze.yml` to that address. Links, search, and redirects follow it.
-:::
+`_site/` is plain files, so any static host works. Your copy has a workflow that publishes it to GitHub Pages on every push to `main`. [Deploy](../guides/deploy.md) explains it, along with other hosts and sites served from a folder.
 
 ## What's next
 
 - See what Markdown can do in [Markdown Extensions](../writing/markdown.md).
 - Set up the [home page](../writing/home-page.md) and the [navigation](../reference/navigation.md).
+- Show code from your repository, or add an [API reference](../guides/api-reference.md), in [Docs in a Code Repository](../guides/repository-docs.md).
 - Moving a VitePress site? Read [Coming from VitePress](coming-from-vitepress.md).

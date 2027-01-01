@@ -26,7 +26,7 @@ Front matter and most Markdown move over unchanged. What changes is where config
 | `markdown.theme`                            | `themes` of the `highlight` step in `douze.yml`         |
 | `markdown.languageAlias`                    | `aliases` of the `highlight` step                       |
 | `markdown.lineNumbers`                      | `line-numbers` of the `highlight` step                  |
-| `markdown.math`                             | `markdown.math` in `douze.yml`                          |
+| `markdown.math`                             | On by default                                           |
 | `themeConfig.logo`, `siteTitle`             | `logo`, `title`                                         |
 | `themeConfig.nav`                           | `_data/topnav.yml`, with `label` instead of `text`      |
 | `themeConfig.sidebar`                       | Your folders, or `_data/sidebar.yml`                    |
@@ -35,7 +35,7 @@ Front matter and most Markdown move over unchanged. What changes is where config
 | `themeConfig.search.provider: "local"`      | On by default                                           |
 | Labels like `docFooter`, `returnToTopLabel` | `_data/i18n/en.yml`                                     |
 
-`public/` isn't needed. Put those files in `_content/`, where anything that isn't a page is copied as it is.
+`public/` isn't needed. Put those files in `_content/`, where anything that isn't a page or YAML is copied as it is.
 
 ## Front matter
 
@@ -66,7 +66,7 @@ In a snippet, `@/` is the folder with `douze.yml`, not the folder of the pages. 
 ## Not supported
 
 - Vue in Markdown: components, `<script setup>`, and template interpolation. Use [shortcodes](../reference/config.md#shortcodes) and Liquid.
-- Custom themes and layout slots. Edit the [layouts](../reference/config.md#layouts) instead.
+- Custom themes and layout slots. Edit the [templates](../guides/customize.md#templates) instead.
 - The language menu, Algolia search, and the team page components.
 - `aside: left`, `outline` labels per page, and the `appearance` options.
 - Inline footnotes, and part of an include by heading or line range.
@@ -78,5 +78,6 @@ DouzePress also does things the VitePress default theme doesn't:
 - **Home sections**: extra blocks with text, buttons, and cards on the home page. See [Home Page](../writing/home-page.md#home-sections).
 - **Code samples that are checked**: YAML, JSON, XML, CSS, TOML, shell, and Liquid samples that don't parse fail the build. So do mistakes in Markdown.
 - **Code snippets** made of several regions and files. See [Markdown Extensions](../writing/markdown.md#several-regions).
-- **Mermaid** diagrams and **tabs** with any content. See [Markdown Extensions](../writing/markdown.md#tabs).
-- **LLM files and Markdown mirrors**, redirects, and a sitemap. See [Generated Outputs](../reference/outputs.md).
+- **Mermaid** diagrams, **charts**, and **tabs** with any content. See [Markdown Extensions](../writing/markdown.md#tabs).
+- **A .NET API reference**, made from your assemblies. See [.NET API Reference](../guides/api-reference.md).
+- **LLM files and Markdown mirrors**, social images, redirects, and a sitemap. See [Generated Outputs](../reference/outputs.md).

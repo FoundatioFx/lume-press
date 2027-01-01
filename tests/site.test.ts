@@ -66,9 +66,14 @@ describe("the docs", () => {
       "writing/markdown.md",
       "writing/frontmatter.md",
       "writing/home-page.md",
+      "guides/repository-docs.md",
+      "guides/customize.md",
+      "guides/api-reference.md",
+      "guides/deploy.md",
       "reference/config.md",
       "reference/navigation.md",
       "reference/outputs.md",
+      "reference/commands.md",
       "reference/vitepress-parity.md",
     ]);
   });
@@ -148,6 +153,30 @@ Careful
 \`\`\`mermaid
 flowchart LR
   A --> B
+\`\`\`
+`,
+      ),
+      "_content/uneven.md": page(
+        "",
+        `
+\`\`\`js collapse={1-2} {3}
+a
+b
+c
+\`\`\`
+
+\`\`\`js collapse={2-2} showLineNumbers startLineNumber=7
+a
+b
+c
+\`\`\`
+
+\`\`\`js wrap
+a
+\`\`\`
+
+\`\`\`js "one" ins="two"
+one two
 \`\`\`
 `,
       ),
@@ -278,6 +307,27 @@ two
       "line highlighted error",
     ]);
     expect(html("code")).toContain('<span class="line-number">10</span>');
+  });
+
+  test("code blocks collapse, wrap, and mark text", () => {
+    const blocks = html("uneven").split('<div class="language-').slice(1);
+    const [collapsed, numbered, wrapped, marked] = blocks;
+    expect(collapsed).toContain(
+      '<details><summary class="vp-copy-ignore" data-search-ignore>2 lines</summary><span class="line"><span',
+    );
+    expect(collapsed).not.toContain("line-number");
+    // Options count lines from the start of the block, also after a collapsed part.
+    expect(collapsed).toMatch(/<\/details><span class="line highlighted">/);
+    expect(numbered).toContain("line-numbers-mode uneven");
+    expect(numbered).not.toContain("line-numbers-wrapper");
+    expect(
+      [...numbered.matchAll(/class="line-number .*?>(\d+)</g)].map(
+        ([, number]) => number,
+      ),
+    ).toEqual(["7", "8", "9"]);
+    expect(numbered).toContain(">1 line</summary>");
+    expect(wrapped).toContain('<pre class="shiki wrap"');
+    expect(marked).toMatch(/<mark>.*<ins>/);
   });
 
   test("titles are tabs, alone and in code groups", () => {
@@ -413,6 +463,8 @@ describe("the sidebar of the folders", () => {
   });
 });
 
+const config = readFileSync(new URL("../douze.yml", import.meta.url), "utf8");
+
 describe("switches", () => {
   test("leave out what they turn off", async () => {
     const site = await build(
@@ -437,12 +489,80 @@ describe("switches", () => {
   });
 });
 
+test("social images are linked from their pages", async () => {
+  const site = await build(
+    {
+      "_content/index.md": page("layout: home\nhero: { name: Hi }"),
+      "_content/a/b.md": page("", "B"),
+      "_content/own.md": page("image: /own.png", "Own"),
+      "_content/own.png": "",
+      "_data/sidebar.yml": "[/a/b/, /own/]",
+    },
+    { args: ["--var", "social-images=true"] },
+  );
+  expect(site.ok, site.log).toBe(true);
+  const image = (path: string) =>
+    /og:image" content="https:\/\/theme.foundatio.dev\/(.*?)"/.exec(
+      site.read(path)!,
+    )?.[1];
+  expect(image("index.html")).toBe("social.png");
+  expect(image("a/b/index.html")).toBe("social/a/b.png");
+  expect(image("own/index.html")).toBe("own.png");
+  expect(site.read("social.png")).toBeDefined();
+  expect(site.read("social/a/b.png")).toBeDefined();
+  expect(site.read("social/own.png")).toBeUndefined();
+  expect(site.read("a/b/index.html")).toContain("summary_large_image");
+  expect(site.read("404.html")).not.toContain("summary_large_image");
+});
+
+test("the API reference has the docs layout, and a sidebar of its own", async () => {
+  const type = (name: string, url: string) => ({ kind: "class", name, url });
+  const site = await build(
+    {
+      // The data that the `api` step makes from assemblies.
+      "douze.yml": config
+        .replace(/^  api:\n    inputs[\s\S]*?enabled: vars.api\n/m, "")
+        .replace("needs: api\n", "needs: site-data\n"),
+      "_data/api.json": JSON.stringify({
+        url: "/api/",
+        namespaces: [
+          {
+            name: "One",
+            url: "/api/one/",
+            types: [type("Widget", "/api/one.widget/")],
+          },
+          {
+            name: "Two",
+            url: "/api/two/",
+            types: [type("Gear", "/api/two.gear/")],
+          },
+        ],
+      }),
+      "_content/a.md": page("", "See [](api:One.Widget)."),
+      "_data/sidebar.yml": "[/a/]",
+    },
+    { args: ["--var", "api=true"] },
+  );
+  expect(site.ok, site.log).toBe(true);
+  expect(site.read("a/index.html")).toContain('<a href="/api/one.widget/">');
+  expect(site.read("a/index.html")).not.toContain("/api/api.css");
+  const html = site.read("api/one.widget/index.html")!;
+  expect(html).toContain('<div class="VPDoc has-sidebar has-aside">');
+  expect(html).toContain('href="/api/api.css"');
+  expect(html).not.toMatch(/edit-link-button|VPLastUpdated/);
+  const [sidebar] = /<aside class="VPSidebar">[\s\S]*?<\/aside>/.exec(html)!;
+  const links = [...sidebar.matchAll(/href="(.*?)"/g)].map(([, link]) => link);
+  expect(links).toEqual([
+    "/api/",
+    "/api/one/",
+    "/api/one.widget/",
+    "/api/two/",
+  ]);
+  expect(site.read("api/one.html")).toBeUndefined();
+});
+
 describe("a site under a path", () => {
   test("only needs the path in site.url, as the docs describe", async () => {
-    const config = readFileSync(
-      new URL("../douze.yml", import.meta.url),
-      "utf8",
-    );
     const site = await build({
       "douze.yml": config.replace(
         /url: https.*/,

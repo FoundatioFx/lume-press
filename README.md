@@ -19,7 +19,7 @@ or later. Install it, then copy this repository and make it yours:
 
 ```sh
 curl -fsSL https://github.com/sebastienros/douze/releases/latest/download/install.sh | sh
-git clone --depth 1 https://github.com/FoundatioFx/lume-press my-docs
+git clone --depth 1 --branch feat/convert-douze-ssg https://github.com/FoundatioFx/lume-press my-docs
 cd my-docs
 douze serve
 ```
@@ -31,7 +31,7 @@ douze serve
 | `_includes` | Layouts, partials, and shortcodes                                     |
 | `_snippets` | Code that the docs import                                             |
 | `_themes`   | Colors for code blocks                                                |
-| `douze.yml` | The build, with switches for search, LLM files, and `.html` redirects |
+| `douze.yml` | The build, with switches for search, LLM files, a .NET API reference… |
 
 [Getting Started](https://theme.foundatio.dev/introduction/getting-started/) says what
 to delete from your copy, and

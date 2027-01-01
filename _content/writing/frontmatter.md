@@ -54,7 +54,7 @@ HTML for the page's `<head>`, after the site's [`head`](../reference/config.md#h
 
 - Type: `string`
 
-`dir` is `rtl` for a page that reads from right to left. `lang` is the page's language, when it isn't the site's [`lang`](../reference/config.md#lang). `image` is the picture that social networks show with a link to the page, and defaults to the site's `icon`.
+`dir` is `rtl` for a page that reads from right to left. `lang` is the page's language, when it isn't the site's [`lang`](../reference/config.md#lang). `image` is the picture that social networks show with a link to the page. It defaults to the page's [social image](../reference/outputs.md#social-images) when the site has them, or to the site's `icon`.
 
 ## layout
 
@@ -66,6 +66,12 @@ HTML for the page's `<head>`, after the site's [`head`](../reference/config.md#h
 - `home` renders the [home page](home-page.md) from `hero`, `features`, and `homeSections`.
 
 An empty `layout: ""` writes the page with no layout at all, and any other name is a file of `_includes/`.
+
+## draft {% badge "Douze" %} {#draft}
+
+- Type: `boolean`
+
+`true` leaves the page out of the site. `douze serve` still shows it, and so does a build with `--drafts`. A page whose `date` is in the future is left out as well, until the first build after it.
 
 ## permalink {% badge "Douze" %} {#permalink}
 

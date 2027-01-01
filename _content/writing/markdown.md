@@ -48,6 +48,57 @@ Links are checked when the site builds, so a broken link or a missing anchor fai
 
 External links open in a new tab: [Douze](https://github.com/sebastienros/douze), [VitePress](https://vitepress.dev/).
 
+### Attributes {% badge "Douze" %} {#attributes}
+
+Braces right after a link or an image set its class, its id, and other attributes:
+
+```md
+[Download the guide](files/guide.pdf){download=""}
+![The dashboard](dashboard.png){width="300"}
+```
+
+An attribute always needs a value, so that other text in braces stays text.
+
+## Images and Files
+
+Keep an image or a download next to the page that shows it, and link to it from there. It works in your editor and on GitHub, too:
+
+**Input**
+
+```md
+![The Mermaid logo](../icons/mermaid.svg)
+```
+
+**Output**
+
+![The Mermaid logo](../icons/mermaid.svg)
+
+Every image needs a text, in the brackets, and a missing file fails the build. Any file in `_content/` is published as it is, except for YAML, which is settings. An address that starts with `/` is from the root of the site: `/icons/mermaid.svg`.
+
+### Large Images {% badge "Douze" %} {#large-images}
+
+The `image` tag makes smaller and lighter versions of a picture in the build, and browsers load the one that fits:
+
+```liquid
+{% image "dashboard.png", alt: "The dashboard", widths: [640, 1280], formats: ["webp"] %}
+```
+
+The path is relative to the page. The size of the picture is in the page, so the text doesn't move when it loads.
+
+### Light and Dark {% badge "Douze" %} {#light-and-dark}
+
+With `light` and `dark`, the picture follows the appearance switch. `theme: "attribute"` is what connects it to the switch:
+
+**Input**
+
+```liquid
+{% image light: "/icons/markdown-light.svg", dark: "/icons/markdown-dark.svg", alt: "The Markdown logo", theme: "attribute" %}
+```
+
+**Output**
+
+{% image light: "/icons/markdown-light.svg", dark: "/icons/markdown-dark.svg", alt: "The Markdown logo", theme: "attribute" %}
+
 ## GitHub-Style Tables
 
 **Input**
@@ -81,6 +132,26 @@ External links open in a new tab: [Douze](https://github.com/sebastienros/douze)
 
 - [ ] Write the press release
 - [x] Update the website
+
+## Definition Lists {% badge "Douze" %} {#definition-lists}
+
+**Input**
+
+```md
+Front matter
+: The settings at the top of a page.
+
+Shortcode
+: A tag for pages, made from a template.
+```
+
+**Output**
+
+Front matter
+: The settings at the top of a page.
+
+Shortcode
+: A tag for pages, made from a template.
 
 ## Footnotes
 
@@ -541,6 +612,72 @@ const line3 = "This is line 3";
 const line4 = "This is line 4";
 ```
 
+## Marked Text {% badge "Douze" %} {#marked-text}
+
+Text in quotes after the language is marked wherever it's in the block. `ins="text"` and `del="text"` mark it as added or removed, and `/pattern/` is a regular expression.
+
+**Input**
+
+````md
+```js "message" ins="world"
+const message = "Hello world";
+console.log(message);
+```
+````
+
+**Output**
+
+```js "message" ins="world"
+const message = "Hello world";
+console.log(message);
+```
+
+## Collapsed Lines {% badge "Douze" %} {#collapsed-lines}
+
+`collapse` folds ranges of lines that readers can open, to keep a complete sample short.
+
+**Input**
+
+````md
+```cs collapse={1-3}
+using System.Net.Http;
+using System.Net.Http.Json;
+
+var client = new HttpClient();
+var order = await client.GetFromJsonAsync<Order>("https://example.com/orders/1");
+```
+````
+
+**Output**
+
+```cs collapse={1-3}
+using System.Net.Http;
+using System.Net.Http.Json;
+
+var client = new HttpClient();
+var order = await client.GetFromJsonAsync<Order>("https://example.com/orders/1");
+```
+
+The copy button copies the folded lines, too.
+
+## Long Lines {% badge "Douze" %} {#long-lines}
+
+Long lines scroll. `wrap` breaks them instead.
+
+**Input**
+
+````md
+```sh wrap
+$ curl -fsSL https://github.com/sebastienros/douze/releases/latest/download/install.sh | sh -s -- --version 0.8.0 --no-modify-path
+```
+````
+
+**Output**
+
+```sh wrap
+$ curl -fsSL https://github.com/sebastienros/douze/releases/latest/download/install.sh | sh -s -- --version 0.8.0 --no-modify-path
+```
+
 ## Titles in Code Blocks
 
 **Input**
@@ -792,3 +929,59 @@ flowchart LR
   Douze --> Search[Search index]
   Douze --> LLMs[LLM files]
 ```
+
+A `dot` code block is a [Graphviz](https://graphviz.org/) diagram, in the same way.
+
+## Charts {% badge "Douze" %} {#charts}
+
+A `chart` code block draws the numbers of a list:
+
+**Input**
+
+````md
+```chart title="Build time of 1,000 pages, in seconds"
+type: bar
+horizontal: true
+height: 180
+data:
+  Everything: 0.57
+  One edited page: 0.21
+```
+````
+
+**Output**
+
+```chart title="Build time of 1,000 pages, in seconds"
+type: bar
+horizontal: true
+height: 180
+data:
+  Everything: 0.57
+  One edited page: 0.21
+```
+
+The types are `bar`, `line`, `area`, `pie`, `donut`, `scatter`, `heatmap`, and `treemap`. Douze's docs have [their options](https://github.com/sebastienros/douze/blob/main/docs/_content/douze/guide/diagrams-and-math.md#charts).
+
+## Math Equations
+
+Formulas in LaTeX go between `$` in a line, and between `$$` on their own. The build turns them into MathML, so pages load no script for them.
+
+**Input**
+
+```md
+When $a \ne 0$, there are two solutions to $ax^2 + bx + c = 0$:
+
+$$
+x = {-b \pm \sqrt{b^2-4ac} \over 2a}
+$$
+```
+
+**Output**
+
+When $a \ne 0$, there are two solutions to $ax^2 + bx + c = 0$:
+
+$$
+x = {-b \pm \sqrt{b^2-4ac} \over 2a}
+$$
+
+Prices such as $5 and $10 stay text. Write `\$` for a dollar sign that would start a formula. To turn formulas off, set `math: false` in the [`markdown` section](../reference/config.md#diagrams-and-math) of `douze.yml`.

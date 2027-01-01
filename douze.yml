@@ -18,10 +18,16 @@ site:
 vars:
   search: true
   llms: true # /llms.txt, /llms-full.txt, and a Markdown copy of every docs page
+  api: false # the API reference of the .NET assemblies in _api, at /api/
+  social-images: false # a picture of every page, for links to it on social networks
   html-urls: true # redirect /page.html to /page/, for links from before a site had clean URLs
 
 markdown:
-  mermaid: true # diagrams are drawn by the build
+  # Drawn by the build, with no script on the page.
+  mermaid: true
+  graphviz: true
+  charts: true
+  math: true
   extensions:
     [strikethrough, pipetables, footnotes, tasklists, definitionlists, attributes, autolinks, emojis, alerts, customcontainers, snippets, cjk-friendly-emphasis]
   aside: # VitePress's custom containers
@@ -61,10 +67,33 @@ steps:
     needs: permalink
     uses: collect
 
+  # The pages of the API reference, rendered with the others from here on.
+  api:
+    inputs: "_api/*.{dll,xml,pdb}"
+    uses: dotnet-api
+    enabled: vars.api
+  api-pages:
+    needs: api
+    uses: api-pages
+    enabled: vars.api
+    with:
+      title: API Reference
+      layout: doc
+
+  social-images:
+    needs: [permalink, collections]
+    uses: social-image
+    match: "**/*.md"
+    enabled: vars.social-images
+    with:
+      template: social-image.html.liquid
+      output: "social{{ url | replace: '/index.html', '' }}.png" # base.liquid has it too
+      skip: "image or layout == ''"
+
   # /folder/page.md next to /folder/page/, taken before Liquid so that shortcodes can write Markdown for it. Links to
   # pages lead to their mirrors, or to the HTML of pages without one, as full URLs: llms-full.txt has them too.
   mirror:
-    needs: [permalink, collections]
+    needs: [social-images, collections, api-pages]
     uses: fork
     match: ["**/*.md", "!index.md"]
     enabled: vars.llms
@@ -137,7 +166,7 @@ steps:
   html-urls:
     needs: layout
     uses: fork
-    match: ["**/index.html", "!index.html"]
+    match: ["**/index.html", "!index.html", "!api/**"]
     enabled: vars.html-urls
     with:
       permalink: "{{ url | replace: '/index.html', '.html' }}"

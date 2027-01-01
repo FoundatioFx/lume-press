@@ -3,8 +3,10 @@ import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Turns the fence options and shortcodes that the docs use, which are Douze's,
-// into VitePress's Markdown syntax for the same thing, and leaves out tabs and
-// diagrams, which VitePress lacks. It covers what `_content` uses, not all of
+// into VitePress's Markdown syntax for the same thing, and leaves out what
+// VitePress lacks: tabs, diagrams, charts, formulas (an optional dependency of
+// it), definition lists, pictures for light and dark mode, and blocks with
+// marked text or collapsed or wrapped lines. It covers what `_content` uses, not all of
 // Douze.
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -32,7 +34,10 @@ function toVitePress(markdown: string, folder: string): string {
     if (fence) {
       const [, marks, language, meta] = fence;
       const end = lines.indexOf(marks, index + 1);
-      if (language !== "mermaid") {
+      if (
+        !["mermaid", "chart"].includes(language) &&
+        !/^(?:"|collapse=|wrap)/.test(meta)
+      ) {
         output.push(
           ...codeBlock(lines.slice(index + 1, end), {
             marks,
@@ -47,6 +52,18 @@ function toVitePress(markdown: string, folder: string): string {
     }
     if (line.startsWith("::::tabs")) {
       index = lines.indexOf("::::", index + 1);
+      continue;
+    }
+    if (line === "$$") {
+      index = lines.indexOf("$$", index + 1);
+      continue;
+    }
+    // Pictures, and paragraphs with a formula.
+    if (/^{% image |\$[a-z].*\$/.test(line.replace(/`[^`]*`/g, ""))) {
+      continue;
+    }
+    if (lines[index + 1]?.startsWith(": ")) {
+      index++;
       continue;
     }
     const snippet = /^<<< @\/([^[]+)(\[.+\])?$/.exec(line);

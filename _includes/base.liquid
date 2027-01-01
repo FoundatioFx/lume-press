@@ -13,6 +13,9 @@
   <meta name="description" content="{{ description | default: site.description }}">
   <link rel="preload" href="/assets/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/vitepress.css">
+  {%- if api_reference and apiReference.stylesheet %}
+  <link rel="stylesheet" href="{{ apiReference.stylesheet }}">
+  {%- endif %}
   <link rel="stylesheet" href="/assets/site.css">
   {%- if site.icon %}
   <link rel="icon" href="{{ site.icon }}">
@@ -31,11 +34,13 @@
   <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:title" content="{{ page_title }}">
   <meta property="og:description" content="{{ description | default: site.description }}">
-  {%- assign social_image = image | default: site.icon %}
+  {%- assign large_image = image %}
+  {%- if vars.social-images and image == nil and collections.urls[page_url].inputPath contains '.md' %}{% assign large_image = page | social_image_url: "social{{ url | replace: '/index.html', '' }}.png" %}{% endif %}
+  {%- assign social_image = large_image | default: site.icon %}
   {%- if social_image %}
   <meta property="og:image" content="{{ social_image | absolute_url }}">
   {%- endif %}
-  <meta name="twitter:card" content="{% if image %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:card" content="{% if large_image %}summary_large_image{% else %}summary{% endif %}">
   {{ site.head | raw }}{{ head | raw }}
   <script>window.douzepress={base:{{ '/' | relative_url | json }},labels:{{ i18n[site.locales.default] | json }}};</script>
   <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",t=window.matchMedia("(prefers-color-scheme: dark)").matches;const d=!e||e==="auto"?t:e==="dark",r=document.documentElement;r.classList.toggle("dark",d);r.dataset.theme=d?"dark":"light"})();</script>

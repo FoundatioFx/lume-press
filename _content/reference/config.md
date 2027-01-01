@@ -23,7 +23,7 @@ site:
   url: https://example.com
 ```
 
-It can have a path, as a project's GitHub Pages site does: `https://org.github.io/my-project`. Every link, the search box, and the redirects get that path in the build. Keep writing links from the root of the site (`/reference/config/`), and upload `_site` as it is. `robots.txt` is left out, since crawlers only read the one at the root of the host.
+It can have a path, as a [project's GitHub Pages site](../guides/deploy.md#a-project-site) does: `https://org.github.io/my-project`. Every link, the search box, and the redirects get that path in the build. Keep writing links from the root of the site (`/reference/config/`), and upload `_site` as it is. `robots.txt` is left out, since crawlers only read the one at the root of the host.
 
 ## Site
 
@@ -127,9 +127,9 @@ steps:
 
 `line-numbers` shows them on every block, and `aliases` highlights a language as another.
 
-### Math
+### Diagrams and math
 
-`math: true` in the `markdown` section of `douze.yml` renders LaTeX formulas, `$x^2$` in a line and `$$` around a block. They become MathML in the build, with no script on the page.
+`mermaid`, `graphviz`, `charts`, and `math` in the `markdown` section of `douze.yml` turn on [diagrams](../writing/markdown.md#mermaid-diagrams), [charts](../writing/markdown.md#charts), and [formulas](../writing/markdown.md#math-equations). The build draws them, so they add no script to the page. Set one to `false` to leave its code blocks, or its dollar signs, as they are.
 
 ### Code
 
@@ -168,6 +168,8 @@ args: [keys]
 | `search`    | `true`  | The [local search](outputs.md#local-search) index and box                                   |
 | `llms`      | `true`  | [`llms.txt`](outputs.md#llm-files) files and [Markdown mirrors](outputs.md#markdown-mirrors) |
 | `html-urls` | `true`  | [Redirects](outputs.md#redirects) from `.html` URLs                                          |
+| `api`       | `false` | The [.NET API reference](../guides/api-reference.md) at `/api/`                              |
+| `social-images` | `false` | A [picture of every page](outputs.md#social-images) for social networks                  |
 
 Links to a file that a switch leaves out are broken links, which fail the build. These docs link to their own LLM files, so `llms: false` needs those links gone.
 
@@ -175,4 +177,4 @@ Links to a file that a switch leaves out are broken links, which fail the build.
 
 The layouts are the `.liquid` files of `_includes/`: `doc`, `page`, and `home`, all inside `base`. To change one part of the page, edit its file in `_includes/partials/`. Pages without a `layout` use the one named in `_data/layout.yml`.
 
-To style the theme, override VitePress's [CSS variables](https://vitepress.dev/guide/extending-default-theme#customizing-css) in `_content/assets/site.css`. Leave `vitepress.css` alone, since it's generated.
+[Customize the Theme](../guides/customize.md) lists them, and shows how to change the colors and fonts.

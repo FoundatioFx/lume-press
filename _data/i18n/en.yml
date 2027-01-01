@@ -23,6 +23,7 @@ lightModeSwitchTitle: Switch to light theme
 skipToContent: Skip to content
 codeCopy: Copy code
 codeCopied: Copied
+codeLines: { one: "{count} line", other: "{count} lines" } # of a collapsed part of a code block
 details: Details
 notFoundTitle: PAGE NOT FOUND
 notFoundQuote: But if you don't change your direction, and if you keep looking, you may end up where you are heading.

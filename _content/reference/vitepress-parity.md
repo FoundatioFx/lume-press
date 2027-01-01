@@ -2,7 +2,7 @@
 title: VitePress Parity
 description: How closely DouzePress matches VitePress, and how to bring in a new VitePress version.
 nav:
-  order: 4
+  order: 5
 ---
 
 # VitePress Parity
@@ -22,7 +22,7 @@ The same script copies VitePress's Inter fonts and writes the code themes in `_t
 
 ## The reference site
 
-`vitepress-reference/` is a VitePress site that builds these same docs: its `srcDir` is `_content`, and its config mirrors `_data/` and the sidebar. A small plugin there turns Douze's fence options and shortcodes into VitePress's syntax, and a custom theme adds the home sections that VitePress lacks. Tabs and Mermaid diagrams, which only Douze has, are left out of the comparison. Snippets that VitePress can't import become plain code blocks.
+`vitepress-reference/` is a VitePress site that builds these same docs: its `srcDir` is `_content`, and its config mirrors `_data/` and the sidebar. A small plugin there turns Douze's fence options and shortcodes into VitePress's syntax, and a custom theme adds the home sections that VitePress lacks. What only Douze has, such as tabs, diagrams, charts, and collapsed lines, is left out of the comparison. Snippets that VitePress can't import become plain code blocks.
 
 ## Comparing the two
 

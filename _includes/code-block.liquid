@@ -1,34 +1,50 @@
 {%- comment -%}
   VitePress's markup for a code block, rendered by the highlight step. Besides Douze's fence options it reads `focus`,
   `error`, and `warning` lines. A block with a title is VitePress's code group with one tab. In a `:::code-group`, Douze
-  writes the tabs, and `code.title` is empty.
+  writes the tabs, and `code.title` is empty. VitePress's column of line numbers needs rows of one height, so blocks that
+  wrap or collapse have the number of each line next to it.
 {%- endcomment -%}
 {%- assign o = code.options -%}
 {%- assign newline = '
 ' -%}
+{%- assign has_lines = false -%}
+{%- if o.focus or o.error or o.warning -%}
+{%- assign has_lines = true -%}
 {%- capture focus %}{% render 'partials/line-numbers', lines: o.focus %}{% endcapture -%}
 {%- capture error %}{% render 'partials/line-numbers', lines: o.error %}{% endcapture -%}
 {%- capture warning %}{% render 'partials/line-numbers', lines: o.warning %}{% endcapture -%}
+{%- endif -%}
+{%- assign uneven = false -%}{%- if code.wrap or o.collapse %}{% assign uneven = true %}{% endif -%}
 {%- if code.title -%}
 {%- assign id = code.copy | append: code.title | sha1 -%}
 <div class="vp-code-group"><div class="tabs"><input type="radio" name="group-{{ id }}" id="tab-{{ id }}" checked><label data-title="{{ code.title }}" for="tab-{{ id }}">{{ code.title }}</label></div><div class="blocks">
 {%- endif -%}
-<div class="language-{{ code.language }}{% if code.title %} active{% endif %}{% if code.line_numbers %} line-numbers-mode{% endif %}" dir="ltr"><button title="{{ 'codeCopy' | t }}" data-copied="{{ 'codeCopied' | t }}" class="copy"></button><span class="lang">{{ code.language }}</span><pre class="shiki
+<div class="language-{{ code.language }}{% if code.title %} active{% endif %}{% if code.line_numbers %} line-numbers-mode{% if uneven %} uneven{% endif %}{% endif %}" dir="ltr"><button title="{{ 'codeCopy' | t }}" data-copied="{{ 'codeCopied' | t }}" class="copy"></button><span class="lang">{{ code.language }}</span><pre class="shiki
+{%- if code.wrap %} wrap{% endif -%}
 {%- if o.focus %} has-focused-lines{% endif -%}
 {%- if o.ins or o.del or code.language == 'diff' %} has-diff{% endif -%}
 {%- if o.error or o.warning %} has-highlighted{% endif -%}
 " tabindex="0" dir="ltr"><code>
-{%- for line in code.lines -%}
-{%- capture key %},{{ forloop.index }},{% endcapture -%}
+{%- assign index = 0 -%}
+{%- for row in code.rows -%}
+{%- if row.section %}<details><summary class="vp-copy-ignore" data-search-ignore>{{ 'codeLines' | t: count: row.lines.size }}</summary>{% endif -%}
+{%- for line in row.lines -%}
+{%- assign index = index | plus: 1 -%}
+{%- if uneven and code.line_numbers %}<span class="line-number vp-copy-ignore" aria-hidden="true" data-search-ignore>{{ line.number }}</span>{% endif -%}
 <span class="line
 {%- case line.marker %}{% when 'mark' %} highlighted{% when 'ins' %} diff add{% when 'del' %} diff remove{% endcase -%}
+{%- if has_lines -%}
+{%- capture key %},{{ index }},{% endcapture -%}
 {%- if focus contains key %} has-focus{% endif -%}
 {%- if error contains key %} highlighted error{% endif -%}
 {%- if warning contains key %} highlighted warning{% endif -%}
-">{% if line.text == '' %}<wbr>{% else %}{{ line.html | raw }}{% endif %}</span>{% unless forloop.last %}{{ newline | raw }}{% endunless -%}
+{%- endif -%}
+">{% if line.text == '' %}<wbr>{% else %}{{ line.html | raw }}{% endif %}</span>{% unless index == code.lines.size %}{{ newline | raw }}{% endunless -%}
+{%- endfor -%}
+{%- if row.section %}</details>{% endif -%}
 {%- endfor -%}
 </code></pre>
-{%- if code.line_numbers -%}
+{%- if code.line_numbers and uneven == false -%}
 <div class="line-numbers-wrapper" aria-hidden="true">{% for line in code.lines %}<span class="line-number">{{ line.number }}</span><br>{% endfor %}</div>
 {%- endif -%}
 </div>

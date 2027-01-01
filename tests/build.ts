@@ -39,6 +39,7 @@ export async function build(
     "_includes",
     "_snippets",
     "_themes",
+    ".github/workflows/deploy-docs.yml", // the docs import it
     "_content/llms.txt.liquid",
     "_content/llms-full.txt.liquid",
     ...content,

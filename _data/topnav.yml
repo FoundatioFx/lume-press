@@ -1,7 +1,7 @@
 # The nav bar. `sections` highlights a link on every page of those top-level groups of the sidebar.
 - label: Guide
   link: /introduction/what-is-douzepress/
-  sections: [Introduction, Writing]
+  sections: [Introduction, Writing, Guides]
 - label: Reference
   link: /reference/config/
   sections: [Reference]

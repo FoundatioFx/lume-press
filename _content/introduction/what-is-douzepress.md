@@ -16,6 +16,7 @@ Just want to try it out? Skip to [Getting Started](getting-started.md).
 ## Use cases
 
 - **Documentation** for libraries and tools, with a sidebar, page outlines, previous/next links, edit links, and local search.
+- **.NET libraries**: an [API reference](../guides/api-reference.md) from your assemblies, next to guides that [show your own code](../guides/repository-docs.md#show-your-own-code).
 - **Project sites** that start as docs and grow: the home page supports a hero, features, and extra [home sections](../writing/home-page.md#home-sections), and any page can opt out of the docs layout.
 - **Sites read by machines** as well as people: every docs page also ships as Markdown, with `llms.txt` and `llms-full.txt` indexes. See [Generated Outputs](../reference/outputs.md).
 

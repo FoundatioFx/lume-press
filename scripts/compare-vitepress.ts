@@ -184,7 +184,12 @@ async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({
     content:
-      "figure.diagram, .douze-tabs:not(.douze-tabs--code) { display: none !important }",
+      [
+        "figure:is(.diagram, .chart)",
+        ".douze-tabs:not(.douze-tabs--code)",
+        ".vp-doc :is(dl, .math, p:has(> math, > [data-theme]))",
+        '.vp-doc div[class*="language-"]:has(mark, ins, details, .wrap)',
+      ].join() + " { display: none !important }",
   });
   await page.waitForTimeout(300);
 }

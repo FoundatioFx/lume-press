@@ -47,7 +47,7 @@ export default defineConfig({
       {
         text: "Guide",
         link: "/introduction/what-is-douzepress",
-        activeMatch: "^/(?:introduction|writing)/",
+        activeMatch: "^/(?:introduction|writing|guides)/",
       },
       {
         text: "Reference",
@@ -104,6 +104,18 @@ export default defineConfig({
         ],
       },
       {
+        text: "Guides",
+        items: [
+          {
+            text: "Docs in a Code Repository",
+            link: "/guides/repository-docs",
+          },
+          { text: "Customize the Theme", link: "/guides/customize" },
+          { text: ".NET API Reference", link: "/guides/api-reference" },
+          { text: "Deploy", link: "/guides/deploy" },
+        ],
+      },
+      {
         text: "Reference",
         items: [
           { text: "Site Config", link: "/reference/config" },
@@ -113,6 +125,7 @@ export default defineConfig({
             docFooterText: "Generated Outputs",
             link: "/reference/outputs",
           },
+          { text: "Commands", link: "/reference/commands" },
           { text: "VitePress Parity", link: "/reference/vitepress-parity" },
         ],
       },

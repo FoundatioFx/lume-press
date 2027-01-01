@@ -3,12 +3,11 @@ title: Generated Outputs
 description: Local search, LLM files, Markdown mirrors, redirects, and the sitemap.
 nav:
   order: 3
-  badge: { text: extra, type: tip }
 ---
 
 # Generated Outputs
 
-Besides the HTML pages, DouzePress writes files that help readers, search engines, and LLMs find their way around. The [switches](config.md#switches) in `douze.yml` turn search, the LLM files and mirrors, and the `.html` redirects off.
+Besides the HTML pages, DouzePress writes files that help readers, search engines, and LLMs find their way around. The [switches](config.md#switches) in `douze.yml` turn them on or off.
 
 ## Local search
 
@@ -49,6 +48,12 @@ A page can also list its old URLs itself, in [`aliases`](../writing/frontmatter.
 A path can be a pattern too, such as `/blog/:slug: /posts/:slug`. A static page can't match one, so patterns are only in `/redirects.json`.
 
 The `.html` URL of every page redirects to its clean one too, so `/reference/outputs.html` still works.
+
+## Social images
+
+With `social-images: true` in the [`vars`](config.md#switches) of `douze.yml`, each page gets a picture with its title and description, which social networks and chat apps show next to a link. Design your own in `_includes/social-image.html.liquid`, which is HTML and CSS.
+
+A page with an [`image`](../writing/frontmatter.md#lang-image) keeps its own. Pictures take longer to make than pages: 1,000 of them add about a second to a build on a fast machine, and several on a small one. Later builds only make the ones whose text changed.
 
 ## Sitemap
 

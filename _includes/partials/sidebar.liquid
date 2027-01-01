@@ -1,7 +1,15 @@
 {%- comment -%} VitePress's `VPSidebar`. {%- endcomment -%}
 {%- assign groups = sidebar | nav_active: url -%}
+{%- if api_reference and apiReference %}{% assign groups = apiReference.sidebar | nav_active: url %}{% endif -%}
 <aside class="VPSidebar"><div class="curtain"></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1"><span class="visually-hidden" id="sidebar-aria-label">{{ 'sidebar' | t }}</span>
+{%- if api_reference and apiReference -%}
+{%- comment -%} Namespaces, and the types of the current one: all of them on every page would make a large API slow. {%- endcomment -%}
+<div class="group"><section class="VPSidebarItem level-0 has-active"><div class="item"><div class="indicator"></div><a class="VPLink link link"{% render 'partials/href', link: apiReference.url %}><h2 class="text"><bdi>{{ apiReference.title }}</bdi></h2></a></div><ul class="items"><li>
+{%- for group in groups %}{% render 'partials/sidebar-item', item: group, depth: 1, open_only: true %}{% endfor -%}
+</li></ul></section></div>
+{%- else -%}
 {%- for group in groups -%}
 <div class="group">{% render 'partials/sidebar-item', item: group, depth: 0 %}</div>
 {%- endfor -%}
+{%- endif -%}
 </nav></aside>
